@@ -6,6 +6,18 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A73D8B102F3CD48A00CBCFED /* SwiftyCrop in Frameworks */ = {isa = PBXBuildFile; productRef = A73D8B0F2F3CD48A00CBCFED /* SwiftyCrop */; };
+		A767FB832F33E58F00091787 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A767FB822F33E58F00091787 /* FirebaseAuth */; };
+		A767FB852F33E58F00091787 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A767FB842F33E58F00091787 /* FirebaseFirestore */; };
+		A7C264992F4574A6005E6FAE /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = A7C264982F4574A6005E6FAE /* Kingfisher */; };
+		A7E574292F3595C000C74DF5 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = A7E574282F3595C000C74DF5 /* FirebaseStorage */; };
+		A7E5743B2F3626E400C74DF5 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7E5743A2F3626E400C74DF5 /* WidgetKit.framework */; };
+		A7E5743D2F3626E500C74DF5 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7E5743C2F3626E500C74DF5 /* SwiftUI.framework */; };
+		A7E5744E2F3626E600C74DF5 /* UsWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A7E574382F3626E400C74DF5 /* UsWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A7E574832F3A3EAD00C74DF5 /* ElegantEmojiPicker in Frameworks */ = {isa = PBXBuildFile; productRef = A7E574822F3A3EAD00C74DF5 /* ElegantEmojiPicker */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		A767FB632F33DF9A00091787 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -21,17 +33,62 @@
 			remoteGlobalIDString = A767FB4F2F33DF9900091787;
 			remoteInfo = us;
 		};
+		A7E5744C2F3626E600C74DF5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A767FB482F33DF9900091787 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A7E574372F3626E400C74DF5;
+			remoteInfo = UsWidgetExtension;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A7E574532F3626E600C74DF5 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A7E5744E2F3626E600C74DF5 /* UsWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A767FB502F33DF9900091787 /* us.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = us.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A767FB622F33DF9A00091787 /* usTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = usTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A767FB6C2F33DF9A00091787 /* usUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = usUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7E574382F3626E400C74DF5 /* UsWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = UsWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7E5743A2F3626E400C74DF5 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		A7E5743C2F3626E500C74DF5 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		A7E574542F36273C00C74DF5 /* UsWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UsWidgetExtension.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A7E5744F2F3626E600C74DF5 /* Exceptions for "UsWidget" folder in "UsWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A7E574372F3626E400C74DF5 /* UsWidgetExtension */;
+		};
+		A7E574792F36C9E200C74DF5 /* Exceptions for "us" folder in "us" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A767FB4F2F33DF9900091787 /* us */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A767FB522F33DF9900091787 /* us */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A7E574792F36C9E200C74DF5 /* Exceptions for "us" folder in "us" target */,
+			);
 			path = us;
 			sourceTree = "<group>";
 		};
@@ -45,6 +102,14 @@
 			path = usUITests;
 			sourceTree = "<group>";
 		};
+		A7E5743E2F3626E500C74DF5 /* UsWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A7E5744F2F3626E600C74DF5 /* Exceptions for "UsWidget" folder in "UsWidgetExtension" target */,
+			);
+			path = UsWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,6 +117,12 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A7C264992F4574A6005E6FAE /* Kingfisher in Frameworks */,
+				A7E574832F3A3EAD00C74DF5 /* ElegantEmojiPicker in Frameworks */,
+				A767FB832F33E58F00091787 /* FirebaseAuth in Frameworks */,
+				A767FB852F33E58F00091787 /* FirebaseFirestore in Frameworks */,
+				A73D8B102F3CD48A00CBCFED /* SwiftyCrop in Frameworks */,
+				A7E574292F3595C000C74DF5 /* FirebaseStorage in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -69,15 +140,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A7E574352F3626E400C74DF5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A7E5743D2F3626E500C74DF5 /* SwiftUI.framework in Frameworks */,
+				A7E5743B2F3626E400C74DF5 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		A767FB472F33DF9900091787 = {
 			isa = PBXGroup;
 			children = (
+				A7E574542F36273C00C74DF5 /* UsWidgetExtension.entitlements */,
 				A767FB522F33DF9900091787 /* us */,
 				A767FB652F33DF9A00091787 /* usTests */,
 				A767FB6F2F33DF9A00091787 /* usUITests */,
+				A7E5743E2F3626E500C74DF5 /* UsWidget */,
+				A7E574392F3626E400C74DF5 /* Frameworks */,
 				A767FB512F33DF9900091787 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -88,8 +171,18 @@
 				A767FB502F33DF9900091787 /* us.app */,
 				A767FB622F33DF9A00091787 /* usTests.xctest */,
 				A767FB6C2F33DF9A00091787 /* usUITests.xctest */,
+				A7E574382F3626E400C74DF5 /* UsWidgetExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A7E574392F3626E400C74DF5 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A7E5743A2F3626E400C74DF5 /* WidgetKit.framework */,
+				A7E5743C2F3626E500C74DF5 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -102,16 +195,24 @@
 				A767FB4C2F33DF9900091787 /* Sources */,
 				A767FB4D2F33DF9900091787 /* Frameworks */,
 				A767FB4E2F33DF9900091787 /* Resources */,
+				A7E574532F3626E600C74DF5 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A7E5744D2F3626E600C74DF5 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A767FB522F33DF9900091787 /* us */,
 			);
 			name = us;
 			packageProductDependencies = (
+				A767FB822F33E58F00091787 /* FirebaseAuth */,
+				A767FB842F33E58F00091787 /* FirebaseFirestore */,
+				A7E574282F3595C000C74DF5 /* FirebaseStorage */,
+				A7E574822F3A3EAD00C74DF5 /* ElegantEmojiPicker */,
+				A73D8B0F2F3CD48A00CBCFED /* SwiftyCrop */,
+				A7C264982F4574A6005E6FAE /* Kingfisher */,
 			);
 			productName = us;
 			productReference = A767FB502F33DF9900091787 /* us.app */;
@@ -163,6 +264,28 @@
 			productReference = A767FB6C2F33DF9A00091787 /* usUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		A7E574372F3626E400C74DF5 /* UsWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A7E574502F3626E600C74DF5 /* Build configuration list for PBXNativeTarget "UsWidgetExtension" */;
+			buildPhases = (
+				A7E574342F3626E400C74DF5 /* Sources */,
+				A7E574352F3626E400C74DF5 /* Frameworks */,
+				A7E574362F3626E400C74DF5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A7E5743E2F3626E500C74DF5 /* UsWidget */,
+			);
+			name = UsWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = UsWidgetExtension;
+			productReference = A7E574382F3626E400C74DF5 /* UsWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -184,6 +307,9 @@
 						CreatedOnToolsVersion = 26.0.1;
 						TestTargetID = A767FB4F2F33DF9900091787;
 					};
+					A7E574372F3626E400C74DF5 = {
+						CreatedOnToolsVersion = 26.0.1;
+					};
 				};
 			};
 			buildConfigurationList = A767FB4B2F33DF9900091787 /* Build configuration list for PBXProject "us" */;
@@ -195,6 +321,12 @@
 			);
 			mainGroup = A767FB472F33DF9900091787;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A767FB812F33E58F00091787 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				A7E574812F3A3EAD00C74DF5 /* XCRemoteSwiftPackageReference "Elegant-Emoji-Picker" */,
+				A73D8B0E2F3CD48A00CBCFED /* XCRemoteSwiftPackageReference "SwiftyCrop" */,
+				A7C264972F4574A6005E6FAE /* XCRemoteSwiftPackageReference "Kingfisher" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A767FB512F33DF9900091787 /* Products */;
 			projectDirPath = "";
@@ -203,6 +335,7 @@
 				A767FB4F2F33DF9900091787 /* us */,
 				A767FB612F33DF9A00091787 /* usTests */,
 				A767FB6B2F33DF9A00091787 /* usUITests */,
+				A7E574372F3626E400C74DF5 /* UsWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -223,6 +356,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A767FB6A2F33DF9A00091787 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7E574362F3626E400C74DF5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -253,6 +393,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A7E574342F3626E400C74DF5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -265,6 +412,11 @@
 			isa = PBXTargetDependency;
 			target = A767FB4F2F33DF9900091787 /* us */;
 			targetProxy = A767FB6D2F33DF9A00091787 /* PBXContainerItemProxy */;
+		};
+		A7E5744D2F3626E600C74DF5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A7E574372F3626E400C74DF5 /* UsWidgetExtension */;
+			targetProxy = A7E5744C2F3626E600C74DF5 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -395,11 +547,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = us/us.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = AQ5592YQQP;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = us/Info.plist;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -413,6 +568,10 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.gallenlabs.us;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -427,11 +586,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = us/us.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = AQ5592YQQP;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = us/Info.plist;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -445,6 +607,10 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.gallenlabs.us;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -538,6 +704,68 @@
 			};
 			name = Release;
 		};
+		A7E574512F3626E600C74DF5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = UsWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AQ5592YQQP;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = UsWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = UsWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gallenlabs.us.UsWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A7E574522F3626E600C74DF5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = UsWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = AQ5592YQQP;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = UsWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = UsWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gallenlabs.us.UsWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -577,7 +805,84 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		A7E574502F3626E600C74DF5 /* Build configuration list for PBXNativeTarget "UsWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A7E574512F3626E600C74DF5 /* Debug */,
+				A7E574522F3626E600C74DF5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A73D8B0E2F3CD48A00CBCFED /* XCRemoteSwiftPackageReference "SwiftyCrop" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/benedom/SwiftyCrop";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.1.0;
+			};
+		};
+		A767FB812F33E58F00091787 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.9.0;
+			};
+		};
+		A7C264972F4574A6005E6FAE /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.7.0;
+			};
+		};
+		A7E574812F3A3EAD00C74DF5 /* XCRemoteSwiftPackageReference "Elegant-Emoji-Picker" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Finalet/Elegant-Emoji-Picker";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A73D8B0F2F3CD48A00CBCFED /* SwiftyCrop */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A73D8B0E2F3CD48A00CBCFED /* XCRemoteSwiftPackageReference "SwiftyCrop" */;
+			productName = SwiftyCrop;
+		};
+		A767FB822F33E58F00091787 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A767FB812F33E58F00091787 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		A767FB842F33E58F00091787 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A767FB812F33E58F00091787 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		A7C264982F4574A6005E6FAE /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A7C264972F4574A6005E6FAE /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
+		A7E574282F3595C000C74DF5 /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A767FB812F33E58F00091787 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
+		};
+		A7E574822F3A3EAD00C74DF5 /* ElegantEmojiPicker */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A7E574812F3A3EAD00C74DF5 /* XCRemoteSwiftPackageReference "Elegant-Emoji-Picker" */;
+			productName = ElegantEmojiPicker;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A767FB482F33DF9900091787 /* Project object */;
 }

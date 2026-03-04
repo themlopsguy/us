@@ -189,7 +189,7 @@ private extension TimelineBeginningCardView {
                         .shadow(color: .black.opacity(0.15), radius: 3, y: 1)
 
                     Text("Upload a photo\nof the day it all started")
-                        .modifier(Theme.Typography.TinyHeadlineStyle())
+                        .modifier(Theme.Typography.CardSubtextStyle())
                         .multilineTextAlignment(.center)
                         .lineSpacing(2)
                 }

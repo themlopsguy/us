@@ -308,17 +308,17 @@ private extension TimelineAnniversaryCardView {
             
             HStack(alignment: .center, spacing: 5) {
                 Text(event.eventDate.formatted(.dateTime.month(.wide)))
-                    .modifier(Theme.Typography.TinyHeadlineStyle())
+                    .modifier(Theme.Typography.CardSubtextStyle())
                     .foregroundStyle(Theme.Colors.dark)
                 
                 Text(ordinalDayString(for: event.eventDate) + ",")
-                    .modifier(Theme.Typography.TinyHeadlineStyle())
+                    .modifier(Theme.Typography.CardSubtextStyle())
                     .foregroundStyle(Theme.Colors.dark)
             }
             
             
             Text(event.eventDate.formatted(.dateTime.year()))
-                .modifier(Theme.Typography.TinyHeadlineStyle())
+                .modifier(Theme.Typography.CardSubtextStyle())
                 .foregroundStyle(Theme.Colors.dark)
                 .padding(.bottom, 3)
         }
@@ -330,7 +330,7 @@ private extension TimelineAnniversaryCardView {
     func locationPill(_ name: String) -> some View {
         HStack(spacing: 6) {
             Text(name)
-                .modifier(Theme.Typography.TinyHeadlineStyle())
+                .modifier(Theme.Typography.CardSubtextStyle())
                 .lineLimit(1)
         }
         .foregroundStyle(.secondary.opacity(0.92))

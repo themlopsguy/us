@@ -8,6 +8,15 @@
 import Foundation
 import FirebaseStorage
 
+protocol StorageClientProviding {
+    func downloadURL(forPath path: String) async throws -> URL
+    func upload(data: Data, toPath path: String, contentType: String) async throws
+    func delete(atPath path: String) async throws
+    func deleteFolder(atPath path: String) async throws
+}
+
+extension StorageClient: StorageClientProviding {}
+
 final class StorageClient {
     static let shared = StorageClient()
 

@@ -390,13 +390,9 @@ private struct EventTimelineRow: View {
     @EnvironmentObject private var photoStore: PhotoStore
 
     @State private var navigationTrigger = 0
-    @State private var navigate = false
 
     var body: some View {
-        Button {
-            navigationTrigger += 1
-            navigate = true
-        } label: {
+        NavigationLink(value: TimelineRoute.event(id: event.id)) {
             Group {
                 switch event.type {
                 case .moment:
@@ -412,10 +408,11 @@ private struct EventTimelineRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressBounceStyle())
+        // Keep your haptic trigger when the link is tapped
+        .simultaneousGesture(TapGesture().onEnded {
+            navigationTrigger += 1
+        })
         .sensoryFeedback(.impact(weight: .light), trigger: navigationTrigger)
-        .navigationDestination(isPresented: $navigate) {
-            EventView(event: event)
-        }
     }
 
 

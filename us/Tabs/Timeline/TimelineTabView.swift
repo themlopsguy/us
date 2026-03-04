@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+enum TimelineRoute: Hashable {
+    case event(id: String)
+}
+
 struct TimelineTabView: View {
     @EnvironmentObject private var coupleStore: CoupleStore
     @EnvironmentObject private var eventStore: EventStore
@@ -33,6 +37,20 @@ struct TimelineTabView: View {
                 }
                 .navigationDestination(isPresented: $isPresentingCreateEvent) {
                     CreateEventView()
+                }
+                .navigationDestination(for: TimelineRoute.self) { route in
+                    switch route {
+                    case .event(let id):
+                        if let event = eventStore.event(withId: id) {
+                            EventView(event: event)
+                        } else {
+                            ContentUnavailableView(
+                                "Event not found",
+                                systemImage: "exclamationmark.triangle",
+                                description: Text("This event may have been deleted or hasn’t loaded yet.")
+                            )
+                        }
+                    }
                 }
                 .alert(
                     "Something went wrong",

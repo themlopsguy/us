@@ -124,7 +124,7 @@ struct TimelineMilestoneCardView: View {
                             if let locationName = event.location?.name,
                                !locationName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                 Text(locationName)
-                                    .modifier(Theme.Typography.TinyHeadlineStyle())
+                                    .modifier(Theme.Typography.CardSubtextStyle())
                                     .opacity(0.5)
                                     .lineLimit(1)
                             }
@@ -189,7 +189,7 @@ struct TimelineMilestoneCardView: View {
                             if let locationName = event.location?.name,
                                !locationName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                 Text(locationName)
-                                    .modifier(Theme.Typography.TinyHeadlineStyle())
+                                    .modifier(Theme.Typography.CardSubtextStyle())
                                     .opacity(0.5)
                                     .lineLimit(1)
                             }
@@ -258,7 +258,7 @@ struct TimelineMilestoneCardView: View {
                             if let locationName = event.location?.name,
                                !locationName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                 Text(locationName)
-                                    .modifier(Theme.Typography.TinyHeadlineStyle())
+                                    .modifier(Theme.Typography.CardSubtextStyle())
                                     .opacity(0.5)
                                     .lineLimit(1)
                             }
@@ -391,7 +391,7 @@ private extension TimelineMilestoneCardView {
     var datePill: some View {
         HStack() {
             Text(event.eventDate.formatted(.dateTime.month(.abbreviated)).uppercased())
-                .modifier(Theme.Typography.TinyHeadlineStyle())
+                .modifier(Theme.Typography.CardSubtextStyle())
                 .foregroundStyle(Theme.Colors.dark)
                 .tracking(0.8)
                 .padding(.horizontal, 3)
@@ -411,7 +411,7 @@ private extension TimelineMilestoneCardView {
             
             
             Text(event.eventDate.formatted(.dateTime.year()))
-                .modifier(Theme.Typography.TinyHeadlineStyle())
+                .modifier(Theme.Typography.CardSubtextStyle())
                 .foregroundStyle(.secondary.opacity(0.85))
         }
         .frame(minWidth: Theme.TimelineMilestoneCard.datePillFrameWidth(for: tier))

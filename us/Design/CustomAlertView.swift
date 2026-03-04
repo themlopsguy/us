@@ -167,7 +167,7 @@ struct CustomAlertView: View {
                 }
             } label: {
                 Text(primaryButtonTitle)
-                    .modifier(Theme.Typography.SmallTitleStyle())
+                    .modifier(Theme.Typography.SmallHeadlineStyle())
                     .fontDesign(.rounded)
                     .frame(maxWidth: .infinity)
             },
@@ -184,7 +184,7 @@ struct CustomAlertView: View {
                     }
                 } label: {
                     Text(secondaryButtonTitle ?? "Cancel")
-                        .modifier(Theme.Typography.HeadlineStyle())
+                        .modifier(Theme.Typography.SmallHeadlineStyle())
                         .fontDesign(.rounded)
                         .frame(maxWidth: .infinity)
                 },
@@ -197,7 +197,7 @@ struct CustomAlertView: View {
                     }
                 } label: {
                     Text(primaryButtonTitle)
-                        .modifier(Theme.Typography.HeadlineStyle())
+                        .modifier(Theme.Typography.SmallHeadlineStyle())
                         .fontDesign(.rounded)
                         .frame(maxWidth: .infinity)
                 },

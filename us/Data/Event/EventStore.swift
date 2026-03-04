@@ -15,6 +15,10 @@ final class EventStore: ObservableObject {
     @Published private(set) var events: [Event] = []
     @Published private(set) var isLoading: Bool = false
     @Published private(set) var errorMessage: String? = nil
+    
+    func event(withId id: String) -> Event? {
+        events.first { $0.id == id }
+    }
 
     private let sessionStore: SessionStore
     private let coupleStore: CoupleStore

@@ -394,7 +394,7 @@ private extension TimelineMomentCardView {
     var dateChip: some View {
         VStack() {
             Text(event.eventDate.formatted(.dateTime.month(.abbreviated)).uppercased())
-                .modifier(Theme.Typography.TinyHeadlineStyle())
+                .modifier(Theme.Typography.CardSubtextStyle())
                 .foregroundStyle(Theme.Colors.dark)
                 .tracking(0.8)
                 .padding(.horizontal, 11)
@@ -412,7 +412,7 @@ private extension TimelineMomentCardView {
                 .frame(height: Theme.TimelineMomentCard.dateChipCenterHeight(for: tier))
             
             Text(event.eventDate.formatted(.dateTime.year()))
-                .modifier(Theme.Typography.TinyHeadlineStyle())
+                .modifier(Theme.Typography.CardSubtextStyle())
                 .foregroundStyle(.secondary.opacity(0.85))
         }
         .frame(width: Theme.TimelineMomentCard.dateChipFrameWidth(for: tier))
@@ -431,9 +431,9 @@ private extension TimelineMomentCardView {
     func locationPill(_ name: String) -> some View {
         HStack(spacing: 6) {
             Image(systemName: "mappin.and.ellipse")
-                .modifier(Theme.Typography.TinyHeadlineStyle())
+                .modifier(Theme.Typography.CardSubtextStyle())
             Text(name)
-                .modifier(Theme.Typography.TinyHeadlineStyle())
+                .modifier(Theme.Typography.CardSubtextStyle())
                 .lineLimit(1)
         }
         .foregroundStyle(.secondary.opacity(0.92))

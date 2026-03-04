@@ -13,15 +13,25 @@ struct EventPhotoPicker: View {
     @Binding var selectedItems: [PhotosPickerItem]
     
     let onPhotosPicked: ([Data]) -> Void
+    
+    let pickerSize: CGFloat
 
     @State private var isPickerPresented = false
     @State private var isLoading = false
-    
     @State private var thumbnailDatas: [Data] = []
-    @ScaledMetric(relativeTo: .body) private var pickerSize: CGFloat = 22
 
     // Tweak these and the whole component rebalances
     private let cardCount = 10
+    
+    init(
+        selectedItems: Binding<[PhotosPickerItem]>,
+        pickerSize: CGFloat = 24,                  // ✅ default keeps call sites simple
+        onPhotosPicked: @escaping ([Data]) -> Void
+    ) {
+        self._selectedItems = selectedItems
+        self.pickerSize = pickerSize
+        self.onPhotosPicked = onPhotosPicked
+    }
 
     var body: some View {
         Button {
@@ -88,7 +98,7 @@ struct EventPhotoPicker: View {
     struct Host: View {
         @State var items: [PhotosPickerItem] = []
         var body: some View {
-            EventPhotoPicker(selectedItems: $items) { _ in }
+            EventPhotoPicker(selectedItems: $items, pickerSize: 24) { _ in }
                 .padding()
         }
     }

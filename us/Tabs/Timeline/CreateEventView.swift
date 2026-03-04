@@ -39,6 +39,8 @@ struct CreateEventView: View {
         
         // So we only auto-apply once per “first photo” (prevents churn if selection changes)
         var didAutoApplyFirstPhotoMetadata: Bool = false
+        
+        @Environment(\.themeDeviceTier) private var tier
 
         static func defaultIcon(for type: Event.EventType) -> Event.EventIcon {
             switch type {
@@ -55,6 +57,7 @@ struct CreateEventView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var eventStore: EventStore
     @EnvironmentObject private var photoStore: PhotoStore
+    @Environment(\.themeDeviceTier) private var tier
 
     @State private var draft: Draft
     @State private var isSaving = false
@@ -62,8 +65,8 @@ struct CreateEventView: View {
     @State private var isShowingEmojiSheet = false
     @State private var isShowingIconDrawer = false
     @State private var isPresentingAddLocation = false
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 56
-    @ScaledMetric(relativeTo: .body) private var drawerIconSize: CGFloat = 22
+    private var iconSize: CGFloat {Theme.Event.createEventIconSize(for: tier)}
+    private var drawerIconSize: CGFloat {Theme.Event.createEventDrawerIconSize(for: tier)}
 
     init(initialDraft: Draft = Draft()) {
         _draft = State(initialValue: initialDraft)
@@ -83,7 +86,7 @@ struct CreateEventView: View {
             VStack(spacing: 14) {
                 
                 // Event type selector (now sits right under the nav bar)
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Event.createEventTypeTileSpacing(for: tier)) {
                     EventTypeTile(
                         title: "Moment",
                         assetName: "event-moment",
@@ -121,7 +124,8 @@ struct CreateEventView: View {
                         
                         VStack(alignment: .leading, spacing: 4) {
                             TextField("Title of Memory", text: $draft.title)
-                                .font(Theme.Typography.eventTitle)
+                                .modifier(Theme.Typography.EventTitleStyle())
+                                .foregroundStyle(Theme.Colors.dark)
                             
                             HStack(spacing: 8) {
                                 
@@ -130,8 +134,8 @@ struct CreateEventView: View {
                                     isShowingDateSheet = true
                                 } label: {
                                     Text(formattedDate)
-                                        .foregroundStyle(.secondary)
-                                        .font(Theme.Typography.caption)
+                                        .modifier(Theme.Typography.CaptionStyle())
+                                        .foregroundStyle(Theme.Colors.dark.opacity(0.7))
                                 }
                                 .buttonStyle(.plain)
                                 
@@ -140,13 +144,13 @@ struct CreateEventView: View {
                                     
                                     // Separator dot
                                     Circle()
-                                        .fill(.secondary.opacity(0.6))
+                                        .foregroundStyle(Theme.Colors.dark.opacity(0.7))
                                         .frame(width: 4, height: 4)
-                                        .font(Theme.Typography.caption)
+                                        .modifier(Theme.Typography.CaptionStyle())
                                     
                                     Text(locationName)
-                                        .foregroundStyle(.secondary)
-                                        .font(Theme.Typography.caption)
+                                        .foregroundStyle(Theme.Colors.dark.opacity(0.7))
+                                        .modifier(Theme.Typography.CaptionStyle())
                                         .lineLimit(1)
                                         .truncationMode(.tail)
                                 }
@@ -159,7 +163,8 @@ struct CreateEventView: View {
                     Divider().opacity(0.5)
                     
                     TextField("Jot a few words to add to the memory", text: $draft.body, axis: .vertical)
-                        .font(Theme.Typography.eventBody)
+                        .modifier(Theme.Typography.EventBodyStyle())
+                        .foregroundStyle(Theme.Colors.dark)
                         .lineLimit(3...10)
                         .padding(.horizontal, 25)
                     
@@ -183,7 +188,7 @@ struct CreateEventView: View {
                 if isShowingIconDrawer {
                     IconDrawer {
                         VStack(spacing: 20) {
-                            EventPhotoPicker(selectedItems: $draft.selectedPhotoItems) { datas in
+                            EventPhotoPicker(selectedItems: $draft.selectedPhotoItems, pickerSize: drawerIconSize) { datas in
                                 draft.photoDatas = datas
                                 syncCoverAfterPhotoMutation()
                             }
@@ -620,12 +625,13 @@ private struct EventTypeTile: View {
     let type: Event.EventType
     let onSelect: () -> Void
     
-
+    @Environment(\.themeDeviceTier) private var tier
+    
     @Binding var selectedType: Event.EventType
     private var isSelected: Bool { selectedType == type }
     
     // Tweak these once and the whole control rebalances nicely
-    private let tileSize: CGFloat = 86
+    private var tileSize: CGFloat {Theme.Event.createEventTypeTileSize(for: tier)}
     
     // Selection feel
     private let selectedScale: CGFloat = 1.22
@@ -647,11 +653,12 @@ private struct EventTypeTile: View {
                     Image(assetName)
                         .resizable()
                         .scaledToFit()
-                        .frame(height: 36)
+                        .frame(height: Theme.Event.createEventTypeTileFrame(for: tier))
 
                     Text(title)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.primary.opacity(0.85))
+                        .modifier(Theme.Typography.TinyHeadlineStyle())
+                        .fontDesign(.rounded)
+                        .foregroundStyle(Theme.Colors.dark)
                     
                     // Underline (animates from center outward)
                     Capsule(style: .continuous)
@@ -679,7 +686,7 @@ private struct EventTypeTile: View {
 
 #Preview("Empty") {
     NavigationStack {
-        CreateEventView()
+        CreateEventView().installThemeDeviceTier()
     }
 }
 
@@ -692,6 +699,6 @@ private struct EventTypeTile: View {
                 date: .now,
                 type: .moment
             )
-        )
+        ).installThemeDeviceTier()
     }
 }

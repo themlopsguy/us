@@ -21,7 +21,7 @@ final class PhotoStore: ObservableObject {
     private let coupleStore: CoupleStore
     private let repo: PhotoRepository
     private let firestore = FirestoreClient()
-    private let storage = StorageClient.shared
+    private let storage: StorageClientProviding
     
     /// Cache: Storage path -> resolved Firebase download URL
     private var urlCache: [String: URL] = [:]
@@ -33,11 +33,21 @@ final class PhotoStore: ObservableObject {
     private var lastCoupleId: String? = nil
     private nonisolated(unsafe) var listener: ListenerRegistration?
 
-    init(sessionStore: SessionStore, coupleStore: CoupleStore, repo: PhotoRepository = .shared) {
+    init(
+        sessionStore: SessionStore,
+        coupleStore: CoupleStore,
+        repo: PhotoRepository = .shared,
+        storage: StorageClientProviding = StorageClient.shared,
+        shouldBind: Bool = true
+    ) {
         self.sessionStore = sessionStore
         self.coupleStore = coupleStore
         self.repo = repo
-        bind()
+        self.storage = storage
+        
+        if shouldBind {
+            bind()
+        }
     }
 
     deinit { stop() }
@@ -286,3 +296,13 @@ final class PhotoStore: ObservableObject {
     }
 
 }
+
+#if DEBUG
+extension PhotoStore {
+    func seedPreviewPhotos(_ photos: [Photo]) {
+        self.photos = photos
+        self.isLoading = false
+        self.errorMessage = nil
+    }
+}
+#endif

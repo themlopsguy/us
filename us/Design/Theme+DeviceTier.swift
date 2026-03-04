@@ -105,6 +105,58 @@ extension Theme {
         }
     }
     
+    enum Event {
+        
+        static func viewEventThumbnailSize(for tier: Theme.DeviceTier) -> CGSize {
+            switch tier {
+            case .smallPhone:   return .init(width: 95,  height: 95)
+            case .regularPhone: return .init(width: 110, height: 110)
+            case .largePhone:   return .init(width: 120, height: 120)
+            }
+        }
+        
+        static func createEventIconSize(for tier: Theme.DeviceTier) -> CGFloat {
+            switch tier {
+            case .smallPhone:   return 52
+            case .regularPhone: return 54
+            case .largePhone:   return 56
+            }
+        }
+        
+        static func createEventDrawerIconSize(for tier: Theme.DeviceTier) -> CGFloat {
+            switch tier {
+            case .smallPhone:   return 20
+            case .regularPhone: return 24
+            case .largePhone:   return 28
+            }
+        }
+        
+        static func createEventTypeTileSpacing(for tier: Theme.DeviceTier) -> CGFloat {
+            switch tier {
+            case .smallPhone:   return 6
+            case .regularPhone: return 9
+            case .largePhone:   return 12
+            }
+        }
+        
+        static func createEventTypeTileSize(for tier: Theme.DeviceTier) -> CGFloat {
+            switch tier {
+            case .smallPhone:   return 74
+            case .regularPhone: return 80
+            case .largePhone:   return 86
+            }
+        }
+        
+        static func createEventTypeTileFrame(for tier: Theme.DeviceTier) -> CGFloat {
+            switch tier {
+            case .smallPhone:   return 32
+            case .regularPhone: return 34
+            case .largePhone:   return 36
+            }
+        }
+        
+    }
+    
     enum TimelineHeader {
         
         static func headerImageWidth(for tier: Theme.DeviceTier) -> CGFloat {
@@ -573,6 +625,10 @@ extension Theme.Typography {
         .system(size: size(12, tier: tier), weight: .bold)
     }
     
+    static func eventTitle(for tier: Theme.DeviceTier) -> Font {
+        .custom("PlayfairDisplay-Bold", size: size(18, tier: tier))
+    }
+    
     static func smallArimaTitle(for tier: Theme.DeviceTier) -> Font {
         .custom("Arima-Bold", size: size(18, tier: tier))
     }
@@ -598,11 +654,19 @@ extension Theme.Typography {
     }
     
     static func tinyHeadline(for tier: Theme.DeviceTier) -> Font {
+        .system(size: size(12, tier: tier), weight: .semibold)
+    }
+    
+    static func cardSubtext(for tier: Theme.DeviceTier) -> Font {
         .system(size: size(10, tier: tier), weight: .semibold)
     }
     
     static func tinyArimaHeadline(for tier: Theme.DeviceTier) -> Font {
         .custom("Arima-SemiBold", size: size(10, tier: tier))
+    }
+    
+    static func eventBody(for tier: Theme.DeviceTier) -> Font {
+        .custom("PlayfairDisplay-SemiBold", size: size(14, tier: tier))
     }
 
     static func caption(for tier: Theme.DeviceTier) -> Font {
@@ -669,6 +733,13 @@ extension Theme.Typography {
         }
     }
     
+    struct CardSubtextStyle: ViewModifier {
+        @Environment(\.themeDeviceTier) private var tier
+        func body(content: Content) -> some View {
+            content.font(Theme.Typography.cardSubtext(for: tier))
+        }
+    }
+    
     struct TinyArimaHeadlineStyle: ViewModifier {
         @Environment(\.themeDeviceTier) private var tier
         func body(content: Content) -> some View {
@@ -708,6 +779,20 @@ extension Theme.Typography {
         @Environment(\.themeDeviceTier) private var tier
         func body(content: Content) -> some View {
             content.font(Theme.Typography.tinyTitle(for: tier))
+        }
+    }
+    
+    struct EventTitleStyle: ViewModifier {
+        @Environment(\.themeDeviceTier) private var tier
+        func body(content: Content) -> some View {
+            content.font(Theme.Typography.eventTitle(for: tier))
+        }
+    }
+    
+    struct EventBodyStyle: ViewModifier {
+        @Environment(\.themeDeviceTier) private var tier
+        func body(content: Content) -> some View {
+            content.font(Theme.Typography.eventBody(for: tier))
         }
     }
     

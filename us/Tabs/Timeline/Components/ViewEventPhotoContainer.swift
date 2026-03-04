@@ -5,133 +5,146 @@
 //  Created by Grant Rosario on 2/10/26.
 //
 
-//import SwiftUI
-//import UIKit
-//
-//struct ViewEventPhotoContainer: View {
-//    /// Raw image bytes (your current draft state)
-//    let photoDatas: [Data]
-//    @Binding var coverIndex: Int?
-//
-//    // Tweak once, and everything rebalances nicely
-//    private let thumbSize = CGSize(width: 84, height: 104)
-//    private let cornerRadius: CGFloat = 16
-//    private let spacing: CGFloat = 10
-//    
-//    // overlap + tilts
-//    private let overlap: CGFloat = 16
-//    private let tilts: [Double] = [-13, 7, 12, -9, 4, 15, -6, -13, 6, 9]
-//    
-//    private let fadeWidth: CGFloat = 48
-//    private let rightCutoff: CGFloat = 44
-//
-//    @State private var isPresentingViewer = false
-//    @State private var selectedIndex: Int = 0
-//
-//    var body: some View {
-//        if photoDatas.isEmpty {
-//            EmptyView()
-//        } else {
-//            HStack(spacing: 0) {
-//                ScrollView(.horizontal, showsIndicators: false) {
-//                    HStack(spacing: -overlap) {
-//                        ForEach(photoDatas.indices, id: \.self) { i in
-//                            Button {
-//                                selectedIndex = i
-//                                isPresentingViewer = true
-//                            } label: {
-//                                ZStack(alignment: .topLeading) {
-//                                    thumbnail(for: photoDatas[i])
-//                                        .frame(width: thumbSize.width, height: thumbSize.height)
-//                                        .rotationEffect(.degrees(tilts[i % tilts.count]))
-//                                        .shadow(radius: 2, y: 1)
-//                                        .zIndex(-Double(i))
-//                                    if coverIndex == i {
-//                                        Text("★")
-//                                            .font(.caption.weight(.bold))
-//                                            .foregroundStyle(.white)
-//                                            .padding(6)
-//                                            .background(.black.opacity(0.45))
-//                                            .clipShape(Circle())
-//                                            .padding(6)
-//                                    }
-//                                }
-//                            }
-//                            .buttonStyle(.plain)
-//                            .accessibilityLabel("Photo \(i + 1) of \(photoDatas.count)")
-//                        }
-//                    }
-//                    .padding(.vertical, 6)
-//                    .padding(.horizontal, 6)
-//                }
-//                .scrollClipDisabled()
-//                .fullScreenCover(isPresented: $isPresentingViewer) {
-//                    EventPhotoViewer(
-//                        photoDatas: photoDatas,
-//                        startIndex: selectedIndex,
-//                        coverIndex: $coverIndex
-//                    )
-//                }
-//                // This mask creates the right-side fade, regardless of screen width
-//                .mask {
-//                    HStack(spacing: 0) {
-//                        Rectangle() // fully visible
-//                        LinearGradient(
-//                            gradient: Gradient(colors: [.black, .clear]),
-//                            startPoint: .leading,
-//                            endPoint: .trailing
-//                        )
-//                        .frame(width: fadeWidth)
-//                    }
-//                }
-//
-//                // This is the “cut off sooner” gutter
-//                Color.clear
-//                    .frame(width: rightCutoff)
-//            }
-//            .frame(height: thumbSize.height + 12)
-//        }
-//    }
-//
-//    @ViewBuilder
-//    private func thumbnail(for data: Data) -> some View {
-//        if let image = UIImage(data: data) {
-//            Image(uiImage: image)
-//                .resizable()
-//                .scaledToFill()
-//                .frame(width: thumbSize.width, height: thumbSize.height)
-//                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-//                .overlay(
-//                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-//                        .stroke(Theme.Colors.subtleStroke, lineWidth: 1)
-//                )
-//                .shadow(radius: 2, y: 1)
-//        } else {
-//            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-//                .fill(.thinMaterial)
-//                .frame(width: thumbSize.width, height: thumbSize.height)
-//                .overlay(
-//                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-//                        .stroke(Theme.Colors.subtleStroke, lineWidth: 1)
-//                )
-//        }
-//    }
-//}
+import SwiftUI
+import UIKit
+import Kingfisher
 
-//#Preview {
-//    // Some fake images for preview
-//    let datas: [Data] = [
-//        UIImage(systemName: "photo")!.pngData()!,
-//        UIImage(systemName: "heart.fill")!.pngData()!,
-//        UIImage(systemName: "flag.fill")!.pngData()!
-//    ]
-//
-//    return VStack(alignment: .leading, spacing: 16) {
-//        Text("Selected photos")
-//            .font(.headline)
-//
-//        EventPhotoContainer(photoDatas: datas)
-//    }
-//    .padding()
-//}
+struct ViewEventPhotoContainer: View {
+    /// Photo document IDs stored on the Event (event.photoRefs)
+    let photoIds: [String]
+    @Environment(\.themeDeviceTier) private var tier
 
+    @EnvironmentObject private var photoStore: PhotoStore
+
+    private var thumbSize: CGSize{CGSize(width: Theme.Event.viewEventThumbnailSize(for: tier).width, height: Theme.Event.viewEventThumbnailSize(for: tier).height)}
+    
+    private let cornerRadius: CGFloat = Theme.Layout.buttonCornerRadius
+    private let overlap: CGFloat = 6
+    private let tilts: [Double] = [-13, 7, -2, -11, 4, 15, -6, -13, 6, 9]
+
+    /// Cache resolved download URLs by thumb storage path
+    @State private var urlByThumbPath: [String: URL] = [:]
+
+    @State private var isPresentingViewer = false
+    @State private var selectedIndex: Int = 0
+    
+    private func orderedOriginalPaths() -> [String] {
+        let photosById: [String: Photo] = Dictionary(uniqueKeysWithValues: photoStore.photos.compactMap { p in
+            guard let id = p.id else { return nil }
+            return (id, p)
+        })
+
+        return photoIds.compactMap { id in
+            guard let p = photosById[id] else { return nil }
+            return p.storagePath
+        }
+    }
+
+    var body: some View {
+        let thumbPaths = orderedThumbPaths()
+        let originalPaths = orderedOriginalPaths()
+
+        if thumbPaths.isEmpty {
+            EmptyView()
+        } else {
+            HStack(spacing: 0) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: -overlap) {
+                        ForEach(Array(thumbPaths.enumerated()), id: \.offset) { i, thumbPath in
+                            Button {
+                                selectedIndex = i
+                                isPresentingViewer = true
+                            } label: {
+                                thumbnail(forThumbPath: thumbPath, index: i)
+                                    .frame(width: thumbSize.width, height: thumbSize.height)
+                                    .rotationEffect(.degrees(tilts[i % tilts.count]))
+                                    .shadow(radius: 5, y: 1)
+                                    .zIndex(-Double(i))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Photo \(i + 1) of \(thumbPaths.count)")
+                        }
+                    }
+                    .padding(.vertical, 6)
+                    .padding(.horizontal, 6)
+                }
+                .scrollClipDisabled()
+            }
+            .fullScreenCover(isPresented: $isPresentingViewer) {
+                FullScreenPhotoViewer(
+                    originalPaths: originalPaths,
+                    startIndex: min(selectedIndex, max(0, originalPaths.count - 1))
+                )
+                .environmentObject(photoStore)
+            }
+        }
+    }
+
+    // photoIds -> Photo -> storagePath -> thumbPath
+    private func orderedThumbPaths() -> [String] {
+        let photosById: [String: Photo] = Dictionary(uniqueKeysWithValues: photoStore.photos.compactMap { p in
+            guard let id = p.id else { return nil }
+            return (id, p)
+        })
+
+        return photoIds.compactMap { id in
+            guard let p = photosById[id] else { return nil }
+            return thumbPath(fromOriginalPath: p.storagePath)
+        }
+    }
+
+    private func thumbPath(fromOriginalPath originalPath: String) -> String {
+        // matches PhotoRepository.thumbnailPath(forOriginalPath:)
+        let url = URL(fileURLWithPath: originalPath)
+        let base = url.deletingPathExtension().path
+        return base + "_thumb.jpg"
+    }
+
+    @ViewBuilder
+    private func thumbnail(forThumbPath thumbPath: String, index: Int) -> some View {
+        if let url = urlByThumbPath[thumbPath] {
+            KFImage(
+                source: Source.network(
+                    KF.ImageResource(downloadURL: url, cacheKey: thumbPath)
+                ))
+                .resizable()
+                .scaledToFill()
+                .frame(width: thumbSize.width, height: thumbSize.height)
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .stroke(Theme.Colors.light, lineWidth: 3)
+                )
+        } else {
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(.thinMaterial)
+                .frame(width: thumbSize.width, height: thumbSize.height)
+                .overlay(
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .stroke(Theme.Colors.subtleStroke, lineWidth: 1)
+                )
+                .task {
+                    // Resolve once per thumb path (PhotoStore dedupes in-flight tasks)
+                    if urlByThumbPath[thumbPath] == nil {
+                        do {
+                            let url = try await photoStore.resolveDownloadURL(forStoragePath: thumbPath)
+                            urlByThumbPath[thumbPath] = url
+                        } catch {
+                            // keep placeholder on failure
+                        }
+                    }
+                }
+        }
+    }
+}
+
+#Preview("ViewEventPhotoContainer") {
+    let photoIds = ["p1", "p2", "p3", "p4", "p5"]
+
+    let photoStore = PreviewStores.photoStoreForEventPreview(photoIds: photoIds)
+
+    return ViewEventPhotoContainer(photoIds: photoIds)
+        .environmentObject(photoStore)
+        .padding()
+        .installThemeDeviceTier()
+}

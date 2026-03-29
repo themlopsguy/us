@@ -237,7 +237,7 @@ struct TimelineAnniversaryCardView: View {
                         KFImage(coverURL)
                             .setProcessor(
                                 DownsamplingImageProcessor(
-                                    size: CGSize(width: 900, height: floatingCoverHeight)
+                                    size: CGSize(width: 800, height: floatingCoverHeight)
                                 )
                             )
                             .resizable()
@@ -248,7 +248,7 @@ struct TimelineAnniversaryCardView: View {
                         KFImage(coverURL)
                             .setProcessor(
                                 DownsamplingImageProcessor(
-                                    size: CGSize(width: 900, height: floatingCoverHeight)
+                                    size: CGSize(width: 800, height: floatingCoverHeight)
                                 )
                             )
                             .resizable()

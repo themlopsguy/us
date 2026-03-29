@@ -13,6 +13,14 @@ struct Event: Codable, Identifiable {
         case moment
         case anniversary
         case milestone
+        
+        var coverAspectRatio: CGFloat {
+            switch self {
+            case .moment:      return 10.0 / 13.0   // 100x130
+            case .anniversary: return 29.0 / 15.0   // 290x150
+            case .milestone:   return 4.0 / 3.0     // 140x105
+            }
+        }
     }
     
     // Icon can be an emoji or a photo reference (Storage path)
@@ -47,6 +55,7 @@ struct Event: Codable, Identifiable {
 
     var type: EventType
     var photoRefs: [String]?
+    var coverPhotoRef: String?  // photo id that was the source of the cover
     var coverImageRef: String?
     var coverImageURL: String?
     

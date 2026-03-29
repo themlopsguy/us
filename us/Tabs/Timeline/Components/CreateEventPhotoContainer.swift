@@ -20,11 +20,11 @@ struct EventPhotoContainer: View {
     @Binding var selectedPhotoItems: [PhotosPickerItem]
 
     // Tweak once, and everything rebalances nicely
-    private let thumbSize = CGSize(width: 84, height: 104)
+    private let thumbSize = CGSize(width: 90, height: 90)
     private let cornerRadius: CGFloat = 16
     private let spacing: CGFloat = 10
     
-    private let coverAspect: CGFloat = 16/9
+    let coverAspect: CGFloat
 
     @State private var isPresentingCropper = false
     @State private var croppingIndex: Int = 0
@@ -42,7 +42,7 @@ struct EventPhotoContainer: View {
                                 
                                 if let image = UIImage(data: photoDatas[i]),
                                    let cropped = image.centerCropped(toAspect: coverAspect),
-                                   let resized = cropped.resized(maxDimension: 1200),
+                                   let resized = cropped.resized(maxDimension: 800),
                                    let data = resized.heicData(compressionQuality: 0.65) {
                                     coverImageData = data
                                 }
@@ -107,6 +107,7 @@ struct EventPhotoContainer: View {
                                 }
                                 isPresentingCropper = false
                             }
+                            .id(coverAspect)
                         }
                     } else {
                         VStack(spacing: 12) {
@@ -233,6 +234,8 @@ struct EventPhotoContainer: View {
 
         @State private var coverIndex: Int? = 1
         @State private var coverImageData: Data? = nil
+        
+        private let coverAspect: CGFloat = 29.0 / 15.0
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
@@ -244,6 +247,7 @@ struct EventPhotoContainer: View {
                     coverIndex: $coverIndex,
                     coverImageData: $coverImageData,
                     selectedPhotoItems: $selectedPhotoItems,
+                    coverAspect: coverAspect
                 )
 
                 Text("Cover index: \(coverIndex.map(String.init) ?? "nil")")

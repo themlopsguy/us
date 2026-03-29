@@ -30,5 +30,17 @@ struct Couple: Codable {
     
     var beginningThumbnailRef: String?
     var beginningThumbnailURL: String?
+    
+    var isSoloPending: Bool {
+        status == .pending && memberCount == 1
+    }
+
+    var isLinked: Bool {
+        status == .active && memberCount == 2
+    }
+
+    var canAcceptPartner: Bool {
+        status == .pending && memberCount == 1
+    }
 }
 

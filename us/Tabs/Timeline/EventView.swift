@@ -46,9 +46,7 @@ struct EventView: View {
                     Spacer()
                     
                     Menu {
-                        Button {
-                            //onEdit()
-                        } label: {
+                        NavigationLink(value: TimelineRoute.editEvent(id: event.id)) {
                             Label("Edit", systemImage: "pencil")
                         }
                         
@@ -66,6 +64,7 @@ struct EventView: View {
                         )
                     }
                     .padding(.horizontal)
+                    .compositingGroup()
                 }
                 
                 ScrollView {

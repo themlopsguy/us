@@ -22,6 +22,8 @@ private enum TimelineItem: Identifiable {
 }
 
 struct EventsTimelineScrollView: View {
+    
+    @Binding var path: NavigationPath
 
     @EnvironmentObject private var coupleStore: CoupleStore
     @EnvironmentObject private var eventStore: EventStore
@@ -73,8 +75,6 @@ struct EventsTimelineScrollView: View {
     @State private var fadeTo:   [AnyHashable: CGFloat] = [:]
     @State private var fadeStart: [AnyHashable: TimeInterval] = [:]
     @State private var fadeDuration: TimeInterval = 0.32
-
-    @State private var isPresentingCreateEvent = false
 
     // MARK: - Header collapse (scroll-driven)
     @State private var baselineContentOffsetY: CGFloat? = nil
@@ -207,13 +207,12 @@ struct EventsTimelineScrollView: View {
                 )
                 .ignoresSafeArea()
             }
-            .navigationDestination(isPresented: $isPresentingCreateEvent) {
-                CreateEventView()
-            }
             
             TimelineHeader(
                 scrollProgress: headerCollapseProgress,
-                onAddTapped: { isPresentingCreateEvent = true }
+                onAddTapped: {
+                    path.append(TimelineRoute.createEvent)
+                }
             )
             .zIndex(10)
         }
@@ -427,20 +426,25 @@ private struct EventTimelineRow: View {
 }
 
 #Preview("EventsTimelineScrollView") {
+    struct PreviewWrapper: View {
+        @State private var path = NavigationPath()
 
-    let coupleStore = CoupleStore.previewWithCouple()
-    let session = SessionStore.preview(userID: "preview-user")
-    let eventStore = EventStore.previewWithEvents(sessionStore: session, coupleStore: coupleStore)
-    let photoStore = PhotoStore(sessionStore: session, coupleStore: coupleStore)
-    
-    Backgrounds.PrimaryBackgroundContainer {
-        
-        EventsTimelineScrollView()
-            .environmentObject(coupleStore)
-            .environmentObject(eventStore)
-            .environmentObject(photoStore)
+        var body: some View {
+            let coupleStore = CoupleStore.previewWithCouple()
+            let session = SessionStore.preview(userID: "preview-user")
+            let eventStore = EventStore.previewWithEvents(sessionStore: session, coupleStore: coupleStore)
+            let photoStore = PhotoStore(sessionStore: session, coupleStore: coupleStore)
+
+            Backgrounds.PrimaryBackgroundContainer {
+                EventsTimelineScrollView(path: $path)
+                    .environmentObject(coupleStore)
+                    .environmentObject(eventStore)
+                    .environmentObject(photoStore)
+            }
+            .installThemeDeviceTier()
+        }
     }
-    .installThemeDeviceTier()
 
+    return PreviewWrapper()
 }
 

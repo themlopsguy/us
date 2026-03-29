@@ -22,6 +22,7 @@ struct usApp: App {
     @StateObject private var drawingsStore: DrawingStore
     @StateObject private var quizBankStore: QuizBankStore
     @StateObject private var coupleQuizStore: CoupleQuizStore
+    @StateObject private var coupleGameSessionStore: CoupleGameSessionStore
     @StateObject private var appState: AppState
     
     
@@ -48,6 +49,7 @@ struct usApp: App {
 
         let quizBank = QuizBankStore(sessionStore: session)
         let coupleQuiz = CoupleQuizStore(sessionStore: session, coupleStore: couple)
+        let coupleGameSessions = CoupleGameSessionStore(sessionStore: session, coupleStore: couple)
 
         let appState = AppState(
             sessionStore: session,
@@ -66,6 +68,7 @@ struct usApp: App {
 
         _quizBankStore = StateObject(wrappedValue: quizBank)
         _coupleQuizStore = StateObject(wrappedValue: coupleQuiz)
+        _coupleGameSessionStore = StateObject(wrappedValue: coupleGameSessions)
         _appState = StateObject(wrappedValue: appState)
     }
 
@@ -84,7 +87,7 @@ struct usApp: App {
                 .environmentObject(drawingsStore)
                 .environmentObject(quizBankStore)
                 .environmentObject(coupleQuizStore)
-
+                .environmentObject(coupleGameSessionStore)
         }
     }
 }

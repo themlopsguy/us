@@ -24,5 +24,8 @@ struct InviteCode: Codable {
 
     var usedBy: String?
     var usedAt: Date?
+
+    var revokedBy: String?
+    var revokedAt: Date?
 }
 

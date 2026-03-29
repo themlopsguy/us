@@ -85,7 +85,9 @@ final class UserProfileRepository {
                 "createdBy": uid,
                 "status": "active",
                 "usedBy": NSNull(),
-                "usedAt": NSNull()
+                "usedAt": NSNull(),
+                "revokedBy": NSNull(),
+                "revokedAt": NSNull()
             ]
 
             let batch = db.batch()

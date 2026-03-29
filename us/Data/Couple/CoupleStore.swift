@@ -16,6 +16,7 @@ final class CoupleStore: ObservableObject {
     @Published private(set) var couple: Couple? = nil
     @Published private(set) var isLoading: Bool = false
     @Published private(set) var errorMessage: String? = nil
+    @Published private(set) var shareableInviteCode: String?
 
     private let firestoreClient = FirestoreClient()
     private let repo: CoupleRepository
@@ -56,12 +57,16 @@ final class CoupleStore: ObservableObject {
     var beginningThumbnailRef: String? { couple?.beginningThumbnailRef }
     var beginningThumbnailURL: String? { couple?.beginningThumbnailURL }
 
-    var isInCouple: Bool {
+    var hasCoupleContainer: Bool {
         (userProfileStore.profile?.coupleId?.isEmpty == false)
     }
 
-    var isActiveCouple: Bool {
-        couple?.status == .active && (couple?.memberCount ?? 0) == 2
+    var isInCouple: Bool {
+        couple?.isLinked == true
+    }
+
+    var isSoloPendingCouple: Bool {
+        couple?.isSoloPending == true
     }
 
     func partnerUID(currentUID: String?) -> String? {
@@ -81,6 +86,7 @@ final class CoupleStore: ObservableObject {
                     self.stopCoupleListener()
                     self.couple = nil
                     self.lastLoadedCoupleId = nil
+                    self.shareableInviteCode = nil
                     self.errorMessage = nil
                     self.isLoading = false
                 }
@@ -107,6 +113,7 @@ final class CoupleStore: ObservableObject {
             stopCoupleListener()
             couple = nil
             lastLoadedCoupleId = nil
+            shareableInviteCode = nil
             errorMessage = nil
             isLoading = false
             return
@@ -185,6 +192,20 @@ final class CoupleStore: ObservableObject {
 
     
     // MARK: - Actions
+    
+    func loadShareableInviteCode() async {
+        do {
+            shareableInviteCode = try await repo.fetchShareableInviteCode()
+        } catch {
+            shareableInviteCode = nil
+            errorMessage = error.localizedDescription
+        }
+    }
+    
+    func joinCouple(withCode code: String) async throws {
+        _ = try await repo.joinCouple(withCode: code)
+        shareableInviteCode = nil
+    }
 
     // MARK: - Beginning Thumbnail
 

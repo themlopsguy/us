@@ -6,13 +6,26 @@
 //
 
 import SwiftUI
+import RiveRuntime
 
 struct GoalConfettiOverlay: View {
-    var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-    }
-}
+    let onFinished: () -> Void
 
-#Preview {
-    GoalConfettiOverlay()
+    private let confetti = RiveViewModel(fileName: "confetti-full-screen")
+
+    var body: some View {
+        confetti.view()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .onAppear {
+                confetti.reset()
+                confetti.play()
+
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(1400))
+                    onFinished()
+                }
+            }
+    }
 }

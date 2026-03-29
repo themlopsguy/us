@@ -9,31 +9,36 @@ import SwiftUI
 
 struct MainTabView: View {
     enum Tab: Hashable {
-        case timeline, goals, quiz, profile
+        case timeline, goals, games, profile
     }
 
     @State private var selection: Tab = .timeline
+    @State private var path = NavigationPath()
+    @State private var isShowingJoinCoupleSheet = false
+    
+    @EnvironmentObject private var eventStore: EventStore
+    @EnvironmentObject private var coupleStore: CoupleStore
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             TabView(selection: $selection) {
                 
-                TimelineTabView()
+                TimelineTabView(path: $path)
                     .tag(Tab.timeline)
                     .tabItem {
                         Label("Timeline", systemImage: "clock.arrow.circlepath")
                     }
                 
-                GoalsTabPlaceholderView()
+                GoalsTabView()
                     .tag(Tab.goals)
                     .tabItem {
                         Label("Goals", systemImage: "target")
                     }
                 
-                QuizTabPlaceholderView()
-                    .tag(Tab.quiz)
+                GamesTabView()
+                    .tag(Tab.games)
                     .tabItem {
-                        Label("Quiz", systemImage: "sparkles")
+                        Label("Games", systemImage: "sparkles")
                     }
                 
                 ProfileTabPlaceholderView()
@@ -42,36 +47,65 @@ struct MainTabView: View {
                         Label("Profile", systemImage: "person.crop.circle")
                     }
             }
+            .navigationDestination(for: TimelineRoute.self) { route in
+                switch route {
+                case .createEvent:
+                    CreateEventView()
+                case .event(let id):
+                    if let event = eventStore.event(withId: id) {
+                        EventView(event: event)
+                    } else {
+                        ContentUnavailableView(
+                            "Event not found",
+                            systemImage: "exclamationmark.triangle",
+                            description: Text("This event may have been deleted or hasn’t loaded yet.")
+                        )
+                    }
+                case .editEvent(let id):
+                    if let event = eventStore.event(withId: id) {
+                        EditEventView(event: event)
+                    } else {
+                        ContentUnavailableView(
+                            "Event not found",
+                            systemImage: "exclamationmark.triangle",
+                            description: Text("This event may have been deleted or hasn’t loaded yet.")
+                        )
+                    }
+                }
+                
+            }
+            .overlay(alignment: .top) {
+                if !coupleStore.isInCouple {
+                    HStack {
+                        Button {
+                            isShowingJoinCoupleSheet = true
+                        } label: {
+                            Image(systemName: "person.2.badge.plus")
+                                .modifier(Theme.Typography.HeadlineStyle())
+                                .foregroundStyle(Theme.Colors.dark)
+                                .frame(width: 49, height: 49)
+                                .glassEffect()
+                        }
+
+                        Spacer()
+                    }
+                    .padding(.horizontal)
+                    .padding(.top, 18)
+                }
+            }
+            .sheet(isPresented: $isShowingJoinCoupleSheet) {
+                JoinCoupleSheet()
+            }
         }
     }
 }
 
 // MARK: - Temporary placeholders (replace with real tabs later)
 
-private struct GoalsTabPlaceholderView: View {
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView("Goals", systemImage: "target", description: Text("Goals tab UI coming next."))
-                .navigationTitle("Goals")
-        }
-    }
-}
-
-private struct QuizTabPlaceholderView: View {
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView("Quiz", systemImage: "sparkles", description: Text("Quiz tab UI coming next."))
-                .navigationTitle("Quiz")
-        }
-    }
-}
-
 private struct ProfileTabPlaceholderView: View {
     var body: some View {
-        NavigationStack {
-            ContentUnavailableView("Profile", systemImage: "person.crop.circle", description: Text("Profile tab UI coming next."))
-                .navigationTitle("Profile")
-        }
+        ContentUnavailableView("Profile", systemImage: "person.crop.circle", description: Text("Profile tab UI coming next."))
+            .navigationTitle("Profile")
     }
 }
 
@@ -89,6 +123,8 @@ private struct MainTabPreviewHost: View {
     @StateObject private var userProfileStore: UserProfileStore
     @StateObject private var coupleStore: CoupleStore
     @StateObject private var eventStore: EventStore
+    @StateObject private var goalStore: GoalStore
+    @StateObject private var coupleGameSessionStore: CoupleGameSessionStore
 
     init(scenario: Scenario) {
         self.scenario = scenario
@@ -118,11 +154,16 @@ private struct MainTabPreviewHost: View {
         case .timelineWithEvents:
             events = EventStore.previewWithEvents(sessionStore: session, coupleStore: couple)
         }
+        
+        let goals = GoalStore(sessionStore: session, coupleStore: couple)
+        let coupleGameSessions = CoupleGameSessionStore(sessionStore: session, coupleStore: couple)
 
         _sessionStore = StateObject(wrappedValue: session)
         _userProfileStore = StateObject(wrappedValue: profile)
         _coupleStore = StateObject(wrappedValue: couple)
         _eventStore = StateObject(wrappedValue: events)
+        _goalStore = StateObject(wrappedValue: goals)
+        _coupleGameSessionStore = StateObject(wrappedValue: coupleGameSessions)
     }
 
     var body: some View {
@@ -131,6 +172,8 @@ private struct MainTabPreviewHost: View {
             .environmentObject(userProfileStore)
             .environmentObject(coupleStore)
             .environmentObject(eventStore)
+            .environmentObject(goalStore)
+            .environmentObject(coupleGameSessionStore)
     }
 }
 

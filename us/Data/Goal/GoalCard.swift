@@ -14,6 +14,7 @@ struct GoalCard: Codable, Identifiable, Hashable {
     var title: String              // card title
     var emoji: String              // card icon, ex: "🏡"
     var colorKey: String           // ex: "blue", "pink", "sage"
+    var sortOrder: Int
 
     var items: [GoalItem]
 

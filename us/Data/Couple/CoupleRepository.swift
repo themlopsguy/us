@@ -12,15 +12,18 @@ final class CoupleRepository {
 
     static let shared = CoupleRepository(
         authProvider: FirebaseAuthProvider(),
-        client: FirestoreClient()
+        client: FirestoreClient(),
+        storage: StorageClient.shared
     )
 
     private let authProvider: AuthProviding
     private let client: FirestoreClient
+    private let storage: StorageClient
 
-    init(authProvider: AuthProviding, client: FirestoreClient) {
+    init(authProvider: AuthProviding, client: FirestoreClient, storage: StorageClient) {
         self.authProvider = authProvider
         self.client = client
+        self.storage = storage
     }
 
     // MARK: - Errors
@@ -32,6 +35,7 @@ final class CoupleRepository {
         case coupleNotFound
         case coupleAlreadyHasTwoMembers
         case alreadyInCouple
+        case currentCoupleNotSwitchable
         case invalidState(String)
 
         var errorDescription: String? {
@@ -48,6 +52,8 @@ final class CoupleRepository {
                 return "This couple already has two members."
             case .alreadyInCouple:
                 return "You are already in this couple."
+            case .currentCoupleNotSwitchable:
+                return "Your current couple state cannot be switched."
             case .invalidState(let msg):
                 return msg
             }
@@ -142,7 +148,9 @@ final class CoupleRepository {
                 createdBy: uid,
                 status: .active,
                 usedBy: nil,
-                usedAt: nil
+                usedAt: nil,
+                revokedBy: nil,
+                revokedAt: nil
             )
 
             let userRef = FirestorePaths.userDoc(uid: uid, db: db)
@@ -182,7 +190,34 @@ final class CoupleRepository {
         let code = rawCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         let inviteRef = FirestorePaths.inviteCodeDoc(code: code, db: db)
 
-        return try await runTransaction(db: db) { transaction in
+        let result = try await runTransaction(db: db) { transaction in
+            let userRef = FirestorePaths.userDoc(uid: uid, db: db)
+            let userSnap = try transaction.getDocument(userRef)
+
+            guard userSnap.exists else {
+                throw CoupleRepositoryError.invalidState("User profile not found.")
+            }
+
+            let userProfile = try userSnap.data(as: UserProfile.self)
+            let currentCoupleId = userProfile.coupleId?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+            guard let currentCoupleId, !currentCoupleId.isEmpty else {
+                throw CoupleRepositoryError.currentCoupleNotSwitchable
+            }
+            
+            let currentCoupleRef = FirestorePaths.coupleDoc(coupleId: currentCoupleId, db: db)
+            let currentCoupleSnap = try transaction.getDocument(currentCoupleRef)
+
+            guard currentCoupleSnap.exists else {
+                throw CoupleRepositoryError.currentCoupleNotSwitchable
+            }
+
+            let currentCouple = try currentCoupleSnap.data(as: Couple.self)
+
+            guard currentCouple.isSoloPending else {
+                throw CoupleRepositoryError.currentCoupleNotSwitchable
+            }
+            
             // 1) Load invite
             let inviteSnap: DocumentSnapshot
             do {
@@ -207,6 +242,11 @@ final class CoupleRepository {
             }
 
             let coupleId = invite.coupleId
+            
+            guard coupleId != currentCoupleId else {
+                throw CoupleRepositoryError.alreadyInCouple
+            }
+            
             let coupleRef = FirestorePaths.coupleDoc(coupleId: coupleId, db: db)
 
             // 2) Load couple
@@ -222,8 +262,7 @@ final class CoupleRepository {
                 throw CoupleRepositoryError.alreadyInCouple
             }
 
-            // Enforce "only 2 members ever"
-            if couple.memberCount >= 2 || couple.members.count >= 2 {
+            if !couple.canAcceptPartner {
                 throw CoupleRepositoryError.coupleAlreadyHasTwoMembers
             }
 
@@ -244,12 +283,45 @@ final class CoupleRepository {
                 "usedBy": uid,
                 "usedAt": Timestamp(date: Date())
             ], forDocument: inviteRef)
-
-            let userRef = FirestorePaths.userDoc(uid: uid, db: db)
+            
             transaction.setData(["coupleId": coupleId], forDocument: userRef, merge: true)
 
-            return coupleId
+            return (destinationCoupleId: coupleId, oldCoupleId: currentCoupleId)
         }
+        
+        try await revokeInviteCodes(forCoupleId: result.oldCoupleId, revokedBy: uid)
+        try await cleanupSoloCouple(coupleId: result.oldCoupleId)
+        await cleanupSoloCoupleStorage(coupleId: result.oldCoupleId)
+
+        return result.destinationCoupleId
+    }
+    
+    func fetchShareableInviteCode() async throws -> String? {
+        let uid = try requireUID()
+        let db = client.db
+
+        let userRef = FirestorePaths.userDoc(uid: uid, db: db)
+        let userSnap = try await userRef.getDocument()
+
+        guard userSnap.exists else {
+            throw CoupleRepositoryError.invalidState("User profile not found.")
+        }
+
+        let profile = try userSnap.data(as: UserProfile.self)
+        let coupleId = profile.coupleId?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard let coupleId, !coupleId.isEmpty else {
+            return nil
+        }
+
+        let snapshot = try await db.collection(FirestorePaths.inviteCodes)
+            .whereField("coupleId", isEqualTo: coupleId)
+            .whereField("createdBy", isEqualTo: uid)
+            .whereField("status", isEqualTo: InviteCode.Status.active.rawValue)
+            .limit(to: 1)
+            .getDocuments()
+
+        return snapshot.documents.first?.documentID
     }
     
     func setBeginningThumbnail(
@@ -304,6 +376,94 @@ final class CoupleRepository {
                 }
                 continuation.resume(returning: typed)
             })
+        }
+    }
+    
+    private func deleteAllDocuments(
+        in collection: CollectionReference,
+        batchSize: Int = 200
+    ) async throws {
+        while true {
+            let snapshot = try await collection.limit(to: batchSize).getDocuments()
+            let documents = snapshot.documents
+
+            if documents.isEmpty {
+                return
+            }
+
+            let batch = client.db.batch()
+            for document in documents {
+                batch.deleteDocument(document.reference)
+            }
+
+            try await batch.commit()
+
+            if documents.count < batchSize {
+                return
+            }
+        }
+    }
+    
+    private func cleanupSoloCouple(coupleId: String) async throws {
+        let db = client.db
+
+        try await deleteAllDocuments(in: FirestorePaths.eventsCollection(coupleId: coupleId, db: db))
+        try await deleteAllDocuments(in: FirestorePaths.goalCardsCollection(coupleId: coupleId, db: db))
+        try await deleteAllDocuments(in: FirestorePaths.widgetsCollection(coupleId: coupleId, db: db))
+        try await deleteAllDocuments(in: FirestorePaths.selectedQuizQuestionsCollection(coupleId: coupleId, db: db))
+        try await deleteAllDocuments(in: FirestorePaths.photosCollection(coupleId: coupleId, db: db))
+        try await deleteAllDocuments(in: FirestorePaths.drawingsCollection(coupleId: coupleId, db: db))
+
+        // quizState is modeled as a collection with a known "current" doc
+        let quizStateRef = FirestorePaths.quizStateDoc(coupleId: coupleId, db: db)
+        try? await quizStateRef.delete()
+
+        let coupleRef = FirestorePaths.coupleDoc(coupleId: coupleId, db: db)
+        try await coupleRef.delete()
+    }
+    
+    private func revokeInviteCodes(
+        forCoupleId coupleId: String,
+        revokedBy uid: String
+    ) async throws {
+        let db = client.db
+        let snapshot = try await db.collection(FirestorePaths.inviteCodes)
+            .whereField("coupleId", isEqualTo: coupleId)
+            .whereField("status", isEqualTo: InviteCode.Status.active.rawValue)
+            .getDocuments()
+
+        guard !snapshot.documents.isEmpty else { return }
+
+        let now = Date()
+        let batch = db.batch()
+
+        for document in snapshot.documents {
+            batch.updateData([
+                "status": InviteCode.Status.revoked.rawValue,
+                "revokedBy": uid,
+                "revokedAt": Timestamp(date: now),
+                "usedBy": FieldValue.delete(),
+                "usedAt": FieldValue.delete()
+            ], forDocument: document.reference)
+        }
+
+        try await batch.commit()
+    }
+    
+    private func cleanupSoloCoupleStorage(coupleId: String) async {
+        let eventsFolderPath = "couples/\(coupleId)/events"
+        let beginningThumbPath = "couples/\(coupleId)/beginning_thumb.jpg"
+
+        do {
+            try await storage.deleteFolder(atPath: eventsFolderPath)
+        } catch {
+            // non-fatal: old couple switch should still succeed even if storage cleanup misses
+        }
+
+        do {
+            try await storage.delete(atPath: beginningThumbPath)
+        } catch {
+            // non-fatal: file may not exist
         }
     }
 }

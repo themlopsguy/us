@@ -11,6 +11,7 @@
 		A767FB832F33E58F00091787 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A767FB822F33E58F00091787 /* FirebaseAuth */; };
 		A767FB852F33E58F00091787 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A767FB842F33E58F00091787 /* FirebaseFirestore */; };
 		A7C264992F4574A6005E6FAE /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = A7C264982F4574A6005E6FAE /* Kingfisher */; };
+		A7E2E69A2F62679D006A063D /* RiveRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = A7E2E6992F62679D006A063D /* RiveRuntime */; };
 		A7E574292F3595C000C74DF5 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = A7E574282F3595C000C74DF5 /* FirebaseStorage */; };
 		A7E5743B2F3626E400C74DF5 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7E5743A2F3626E400C74DF5 /* WidgetKit.framework */; };
 		A7E5743D2F3626E500C74DF5 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7E5743C2F3626E500C74DF5 /* SwiftUI.framework */; };
@@ -119,6 +120,7 @@
 			files = (
 				A7C264992F4574A6005E6FAE /* Kingfisher in Frameworks */,
 				A7E574832F3A3EAD00C74DF5 /* ElegantEmojiPicker in Frameworks */,
+				A7E2E69A2F62679D006A063D /* RiveRuntime in Frameworks */,
 				A767FB832F33E58F00091787 /* FirebaseAuth in Frameworks */,
 				A767FB852F33E58F00091787 /* FirebaseFirestore in Frameworks */,
 				A73D8B102F3CD48A00CBCFED /* SwiftyCrop in Frameworks */,
@@ -213,6 +215,7 @@
 				A7E574822F3A3EAD00C74DF5 /* ElegantEmojiPicker */,
 				A73D8B0F2F3CD48A00CBCFED /* SwiftyCrop */,
 				A7C264982F4574A6005E6FAE /* Kingfisher */,
+				A7E2E6992F62679D006A063D /* RiveRuntime */,
 			);
 			productName = us;
 			productReference = A767FB502F33DF9900091787 /* us.app */;
@@ -326,6 +329,7 @@
 				A7E574812F3A3EAD00C74DF5 /* XCRemoteSwiftPackageReference "Elegant-Emoji-Picker" */,
 				A73D8B0E2F3CD48A00CBCFED /* XCRemoteSwiftPackageReference "SwiftyCrop" */,
 				A7C264972F4574A6005E6FAE /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				A7E2E6982F62679D006A063D /* XCRemoteSwiftPackageReference "rive-ios" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A767FB512F33DF9900091787 /* Products */;
@@ -843,6 +847,14 @@
 				minimumVersion = 8.7.0;
 			};
 		};
+		A7E2E6982F62679D006A063D /* XCRemoteSwiftPackageReference "rive-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/rive-app/rive-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 6.16.0;
+			};
+		};
 		A7E574812F3A3EAD00C74DF5 /* XCRemoteSwiftPackageReference "Elegant-Emoji-Picker" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Finalet/Elegant-Emoji-Picker";
@@ -873,6 +885,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A7C264972F4574A6005E6FAE /* XCRemoteSwiftPackageReference "Kingfisher" */;
 			productName = Kingfisher;
+		};
+		A7E2E6992F62679D006A063D /* RiveRuntime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A7E2E6982F62679D006A063D /* XCRemoteSwiftPackageReference "rive-ios" */;
+			productName = RiveRuntime;
 		};
 		A7E574282F3595C000C74DF5 /* FirebaseStorage */ = {
 			isa = XCSwiftPackageProductDependency;

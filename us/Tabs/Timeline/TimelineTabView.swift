@@ -9,16 +9,18 @@ import SwiftUI
 
 enum TimelineRoute: Hashable {
     case event(id: String)
+    case editEvent(id: String)
+    case createEvent
 }
 
 struct TimelineTabView: View {
+    @Binding var path: NavigationPath
+    
     @EnvironmentObject private var coupleStore: CoupleStore
     @EnvironmentObject private var eventStore: EventStore
 
-    @State private var isPresentingCreateEvent = false
-
     var body: some View {
-        NavigationStack {
+        //NavigationStack {
             Backgrounds.TimelineBackgroundContainer {
                 Group {
                     if eventStore.isLoading {
@@ -27,7 +29,7 @@ struct TimelineTabView: View {
                         ContentUnavailableView(
                             "No events yet",
                             systemImage: "clock",
-                            description: Text(coupleStore.isActiveCouple
+                            description: Text(coupleStore.hasCoupleContainer
                                               ? "Add your first moment."
                                               : "Add your first moment — and invite your partner to share this timeline.")
                         )
@@ -35,23 +37,10 @@ struct TimelineTabView: View {
                         eventsList
                     }
                 }
-                .navigationDestination(isPresented: $isPresentingCreateEvent) {
-                    CreateEventView()
-                }
-                .navigationDestination(for: TimelineRoute.self) { route in
-                    switch route {
-                    case .event(let id):
-                        if let event = eventStore.event(withId: id) {
-                            EventView(event: event)
-                        } else {
-                            ContentUnavailableView(
-                                "Event not found",
-                                systemImage: "exclamationmark.triangle",
-                                description: Text("This event may have been deleted or hasn’t loaded yet.")
-                            )
-                        }
-                    }
-                }
+//                .navigationDestination(isPresented: $isPresentingCreateEvent) {
+//                    CreateEventView()
+//                }
+
                 .alert(
                     "Something went wrong",
                     isPresented: Binding(
@@ -67,7 +56,7 @@ struct TimelineTabView: View {
                     Text(eventStore.errorMessage ?? "Unknown error")
                 }
             }
-        }
+        //}
     }
 
     // MARK: - States
@@ -98,7 +87,7 @@ struct TimelineTabView: View {
 //                isPresentingCreateEvent = true
 //            }
 
-            EventsTimelineScrollView()
+            EventsTimelineScrollView(path: $path)
         }
     }
 }
@@ -211,15 +200,43 @@ private struct AddEventSheet: View {
     }
 }
 
+// MARK: - PREVIEW
+private struct TimelineTabViewPreviewHost: View {
+    @State private var path = NavigationPath()
+
+    let coupleStore: CoupleStore
+    let eventStore: EventStore
+    let photoStore: PhotoStore?
+
+    var body: some View {
+        TimelineTabView(path: $path)
+            .environmentObject(coupleStore)
+            .environmentObject(eventStore)
+            .applyPhotoStore(photoStore)
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func applyPhotoStore(_ photoStore: PhotoStore?) -> some View {
+        if let photoStore {
+            self.environmentObject(photoStore)
+        } else {
+            self
+        }
+    }
+}
 
 #Preview("Timeline — No Couple") {
     let couple = CoupleStore.previewNoCouple()
     let session = SessionStore.preview(userID: "preview-user")
     let events = EventStore.previewEmpty(sessionStore: session, coupleStore: couple)
 
-    TimelineTabView()
-        .environmentObject(couple)
-        .environmentObject(events)
+    TimelineTabViewPreviewHost(
+        coupleStore: couple,
+        eventStore: events,
+        photoStore: nil
+    )
 }
 
 #Preview("Timeline — Empty") {
@@ -227,9 +244,11 @@ private struct AddEventSheet: View {
     let session = SessionStore.preview(userID: "preview-user")
     let events = EventStore.previewEmpty(sessionStore: session, coupleStore: couple)
 
-    TimelineTabView()
-        .environmentObject(couple)
-        .environmentObject(events)
+    TimelineTabViewPreviewHost(
+        coupleStore: couple,
+        eventStore: events,
+        photoStore: nil
+    )
 }
 
 #Preview("Timeline — With Events") {
@@ -238,10 +257,9 @@ private struct AddEventSheet: View {
     let eventStore = EventStore.previewWithEvents(sessionStore: session, coupleStore: coupleStore)
     let photoStore = PhotoStore(sessionStore: session, coupleStore: coupleStore)
 
-    TimelineTabView()
-        .environmentObject(coupleStore)
-        .environmentObject(eventStore)
-        .environmentObject(photoStore)
+    TimelineTabViewPreviewHost(
+        coupleStore: coupleStore,
+        eventStore: eventStore,
+        photoStore: photoStore
+    )
 }
-
-

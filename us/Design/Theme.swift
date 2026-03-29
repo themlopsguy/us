@@ -262,7 +262,7 @@ struct PrimaryPillButtonStyle: ButtonStyle {
 
 // MARK: - Hex Color Helper
 
-private extension Color {
+extension Color {
     /// Hex is 0xRRGGBB
     init(hex: UInt, alpha: Double = 1.0) {
         let r = Double((hex >> 16) & 0xFF) / 255.0

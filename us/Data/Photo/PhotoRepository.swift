@@ -71,8 +71,9 @@ final class PhotoRepository {
         }
 
         let uiImage = UIImage(cgImage: cgThumb)
+        let opaqueThumb = uiImage.renderedOpaqueIfHasAlpha()
 
-        guard let jpeg = uiImage.jpegData(compressionQuality: thumbnailJPEGQuality) else {
+        guard let jpeg = opaqueThumb.jpegData(compressionQuality: thumbnailJPEGQuality) else {
             throw NSError(
                 domain: "PhotoRepository",
                 code: -3,

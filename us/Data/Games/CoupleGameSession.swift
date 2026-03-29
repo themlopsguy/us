@@ -6,3 +6,49 @@
 //
 
 import Foundation
+import FirebaseFirestore
+
+enum CoupleGameSessionStatus: String, Codable, Hashable {
+    case notStarted
+    case active
+    case paused
+    case completed
+}
+
+struct CoupleGameSession: Codable, Identifiable, Hashable {
+    @DocumentID var id: String?
+
+    let gameId: String
+    let coupleId: String
+    let status: CoupleGameSessionStatus
+    let isActive: Bool
+    let startedBy: String?
+    let currentTurnUserId: String?
+    let startedAt: Date?
+    let updatedAt: Date?
+    let completedAt: Date?
+
+    init(
+        id: String? = nil,
+        gameId: String,
+        coupleId: String,
+        status: CoupleGameSessionStatus,
+        isActive: Bool,
+        startedBy: String? = nil,
+        currentTurnUserId: String? = nil,
+        startedAt: Date? = nil,
+        updatedAt: Date? = nil,
+        completedAt: Date? = nil
+    ) {
+        self.id = id
+        self.gameId = gameId
+        self.coupleId = coupleId
+        self.status = status
+        self.isActive = isActive
+        self.startedBy = startedBy
+        self.currentTurnUserId = currentTurnUserId
+        self.startedAt = startedAt
+        self.updatedAt = updatedAt
+        self.completedAt = completedAt
+    }
+}

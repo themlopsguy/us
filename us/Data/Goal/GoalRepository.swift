@@ -29,54 +29,98 @@ final class GoalRepository {
         }
         return uid
     }
+    
+    struct SeedGoalCard {
+        let id: String
+        let title: String
+        let emoji: String
+        let colorKey: String
+        let items: [GoalItem]
+        let sortOrder: Int
+    }
+    
+    // MARK: - Create Card
 
-    // MARK: - Create
-
-    func createGoal(
+    func createGoalCard(
         coupleId: String,
         title: String,
-        notes: String = "",
-        category: Goal.Category = .other,
-        dueDate: Date? = nil
+        emoji: String,
+        colorKey: String,
+        sortOrder: Int,
+        items: [GoalItem] = []
     ) async throws -> String {
         let uid = try requireUID()
         let now = Date()
 
-        let col = FirestorePaths.goalsCollection(coupleId: coupleId, db: client.db)
+        let col = FirestorePaths.goalCardsCollection(coupleId: coupleId, db: client.db)
         let ref = col.document()
-        let goalId = ref.documentID
+        let cardId = ref.documentID
 
-        let goal = Goal(
+        let card = GoalCard(
             id: nil,
             title: title,
-            notes: notes,
-            category: category,
-            status: .open,
-            dueDate: dueDate,
+            emoji: emoji,
+            colorKey: colorKey,
+            sortOrder: sortOrder,
+            items: items,
             createdAt: now,
             createdBy: uid,
             updatedAt: now,
-            updatedBy: uid,
-            completedAt: nil,
-            completedBy: nil
+            updatedBy: uid
         )
 
-        try client.set(ref, goal, merge: true)
-        return goalId
+        try client.set(ref, card, merge: true)
+        return cardId
     }
-
-    // MARK: - Update fields
-
-    func updateGoal(
+    
+    func seedDefaultGoalCards(
         coupleId: String,
-        goalId: String,
-        title: String? = nil,
-        notes: String? = nil,
-        category: Goal.Category? = nil,
-        dueDate: Date? = nil
+        cards: [SeedGoalCard]
     ) async throws {
         let uid = try requireUID()
-        let ref = FirestorePaths.goalDoc(coupleId: coupleId, goalId: goalId, db: client.db)
+        let now = Date()
+        let db = client.db
+
+        let batch = db.batch()
+
+        for seed in cards {
+            let ref = FirestorePaths.goalCardsDoc(
+                coupleId: coupleId,
+                goalCardId: seed.id,
+                db: db
+            )
+
+            let card = GoalCard(
+                id: nil,
+                title: seed.title,
+                emoji: seed.emoji,
+                colorKey: seed.colorKey,
+                sortOrder: seed.sortOrder,
+                items: seed.items,
+                createdAt: now,
+                createdBy: uid,
+                updatedAt: now,
+                updatedBy: uid
+            )
+
+            let data = try Firestore.Encoder().encode(card)
+            batch.setData(data, forDocument: ref, merge: true)
+        }
+
+        try await batch.commit()
+    }
+
+    // MARK: - Update Card Metadata
+
+    func updateGoalCard(
+        coupleId: String,
+        cardId: String,
+        title: String? = nil,
+        emoji: String? = nil,
+        colorKey: String? = nil
+    ) async throws {
+        let uid = try requireUID()
+        let ref = FirestorePaths.goalCardsDoc(coupleId: coupleId, goalCardId: cardId, db: client.db)
 
         var patch: [String: Any] = [
             "updatedAt": Date(),
@@ -84,88 +128,60 @@ final class GoalRepository {
         ]
 
         if let title { patch["title"] = title }
-        if let notes { patch["notes"] = notes }
-        if let category { patch["category"] = category.rawValue }
-
-        // Important: allow clearing dueDate by passing nil? We’ll treat dueDate parameter
-        // as "set to this value" and use a separate method to clear.
-        if let dueDate { patch["dueDate"] = Timestamp(date: dueDate) }
+        if let emoji { patch["emoji"] = emoji }
+        if let colorKey { patch["colorKey"] = colorKey }
 
         try await client.set(ref, patch, merge: true)
     }
 
-    func clearDueDate(coupleId: String, goalId: String) async throws {
+    // MARK: - Replace Items
+
+    func updateGoalItems(
+        coupleId: String,
+        cardId: String,
+        items: [GoalItem]
+    ) async throws {
         let uid = try requireUID()
-        let ref = FirestorePaths.goalDoc(coupleId: coupleId, goalId: goalId, db: client.db)
+        let ref = FirestorePaths.goalCardsDoc(coupleId: coupleId, goalCardId: cardId, db: client.db)
+
+        let encodedItems: [[String: Any]] = try items.map { item in
+            try Firestore.Encoder().encode(item)
+        }
 
         try await client.set(ref, [
-            "dueDate": NSNull(),
+            "items": encodedItems,
             "updatedAt": Date(),
             "updatedBy": uid
         ], merge: true)
     }
 
-    // MARK: - Completion toggles
+    // MARK: - Delete Card
 
-    func markDone(coupleId: String, goalId: String) async throws {
-        let uid = try requireUID()
-        let ref = FirestorePaths.goalDoc(coupleId: coupleId, goalId: goalId, db: client.db)
-        let now = Date()
-
-        try await client.set(ref, [
-            "status": Goal.Status.done.rawValue,
-            "completedAt": now,
-            "completedBy": uid,
-            "updatedAt": now,
-            "updatedBy": uid
-        ], merge: true)
-    }
-
-    func markOpen(coupleId: String, goalId: String) async throws {
-        let uid = try requireUID()
-        let ref = FirestorePaths.goalDoc(coupleId: coupleId, goalId: goalId, db: client.db)
-        let now = Date()
-
-        try await client.set(ref, [
-            "status": Goal.Status.open.rawValue,
-            "completedAt": NSNull(),
-            "completedBy": NSNull(),
-            "updatedAt": now,
-            "updatedBy": uid
-        ], merge: true)
-    }
-
-    // MARK: - Delete
-
-    func deleteGoal(coupleId: String, goalId: String) async throws {
-        let ref = FirestorePaths.goalDoc(coupleId: coupleId, goalId: goalId, db: client.db)
+    func deleteGoalCard(coupleId: String, cardId: String) async throws {
+        let ref = FirestorePaths.goalCardsDoc(coupleId: coupleId, goalCardId: cardId, db: client.db)
         try await ref.delete()
     }
 
     // MARK: - Fetch / Listen
 
-    /// Open goals first, then done goals; within each bucket, dueDate asc (nil last), then updated desc.
-    /// (Firestore can’t do perfect nil-last sorting without extra fields, so we keep it simple.)
-    func fetchGoals(coupleId: String, limit: Int = 200) async throws -> [Goal] {
-        let query = FirestorePaths.goalsCollection(coupleId: coupleId, db: client.db)
-            .order(by: "status", descending: false)     // "done" vs "open" sorts alphabetically; we handle in UI later
-            .order(by: "updatedAt", descending: true)
+    func fetchGoalCards(coupleId: String, limit: Int = 200) async throws -> [GoalCard] {
+        let query = FirestorePaths.goalCardsCollection(coupleId: coupleId, db: client.db)
+            .order(by: "sortOrder", descending: false)
             .limit(to: limit)
 
-        return try await client.getMany(query, as: Goal.self)
+        return try await client.getMany(query, as: GoalCard.self)
     }
 
     @discardableResult
-    func listenGoals(
+    func listenGoalCards(
         coupleId: String,
         limit: Int = 200,
-        onChange: @escaping @MainActor (Result<[Goal], Error>) -> Void
+        onChange: @escaping @MainActor (Result<[GoalCard], Error>) -> Void
     ) -> ListenerRegistration {
-        let query = FirestorePaths.goalsCollection(coupleId: coupleId, db: client.db)
-            .order(by: "updatedAt", descending: true)
+        let query = FirestorePaths.goalCardsCollection(coupleId: coupleId, db: client.db)
+            .order(by: "sortOrder", descending: false)
             .limit(to: limit)
 
-        return client.listenMany(query, as: Goal.self, onChange: onChange)
+        return client.listenMany(query, as: GoalCard.self, onChange: onChange)
     }
 }
-

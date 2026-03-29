@@ -282,37 +282,47 @@ final class WidgetContentService {
     // MARK: - GOALS
 
     private func resolveGoals(coupleId: String, config: GoalsWidgetConfig) async throws -> GoalsContent {
-        var query: Query = FirestorePaths.goalsCollection(coupleId: coupleId, db: firestore.db)
 
-        // filter by status
+        var query: Query = FirestorePaths.goalCardsCollection(
+            coupleId: coupleId,
+            db: firestore.db
+        )
+        .order(by: "updatedAt", descending: true)
+        .limit(to: max(1, config.limit))
+
+        let cards = try await firestore.getMany(query, as: GoalCard.self)
+
+        // Flatten card items
+        var allItems: [(GoalCard, GoalItem)] = []
+
+        for card in cards {
+            for item in card.items {
+                allItems.append((card, item))
+            }
+        }
+
+        // Apply status filter
         switch config.filter {
         case .open:
-            query = query.whereField("status", isEqualTo: Goal.Status.open.rawValue)
+            allItems = allItems.filter { $0.1.status == .open }
         case .done:
-            query = query.whereField("status", isEqualTo: Goal.Status.done.rawValue)
+            allItems = allItems.filter { $0.1.status == .done }
         case .all:
             break
         }
 
-        // optional category filter (string stored in doc, e.g. "dates")
-        if let category = config.category, category.isEmpty == false {
-            query = query.whereField("category", isEqualTo: category)
-        }
+        // Limit results
+        let limited = allItems.prefix(max(1, config.limit))
 
-        // order and limit
-        query = query
-            .order(by: "updatedAt", descending: true)
-            .limit(to: max(1, config.limit))
+        let items: [GoalsContent.Item] = limited.enumerated().map { idx, pair in
+            let (card, item) = pair
 
-        let goals = try await firestore.getMany(query, as: Goal.self)
-
-        let items: [GoalsContent.Item] = goals.enumerated().map { idx, g in
-            GoalsContent.Item(
-                id: g.id ?? "goal-\(idx)",
-                title: g.title,
-                category: g.category.rawValue,
-                status: g.status.rawValue,
-                dueDate: g.dueDate
+            return GoalsContent.Item(
+                id: item.id,
+                title: item.title,
+                category: card.title, // using card title as grouping/category
+                status: item.status.rawValue,
+                dueDate: item.dueDate
             )
         }
 

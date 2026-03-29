@@ -63,13 +63,8 @@ final class EventRepository {
             return "test"
 
         case .milestone:
-            guard coverImageRef != nil else {
-                return "topright"
-            }
-            
-            return coverLocation?.lowercased() == "left"
-                ? "topright"
-                : "topleft"
+            let c = coverLocation?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            return c == "right" ? "topleft" : "topright"
 
         case .moment:
             return ["topleft", "topright", "topcenter"].randomElement()!
@@ -87,6 +82,7 @@ final class EventRepository {
         body: String = "",
         type: Event.EventType = .moment,
         photoRefs: [String]? = nil,
+        coverPhotoRef: String? = nil,
         coverImageRef: String? = nil,
         coverImageURL: String? = nil,
         icon: Event.EventIcon? = nil,
@@ -117,6 +113,7 @@ final class EventRepository {
             body: body,
             type: type,
             photoRefs: photoRefs,
+            coverPhotoRef: coverPhotoRef,
             coverImageRef: coverImageRef,
             coverImageURL: coverImageURL,
             icon: resolvedIcon,
@@ -152,6 +149,7 @@ final class EventRepository {
         body: String? = nil,
         type: Event.EventType? = nil,
         photoRefs: [String]? = nil,
+        coverPhotoRef: String?? = nil,
         coverImageRef: String?? = nil,
         coverImageURL: String?? = nil,
         icon: Event.EventIcon? = nil,
@@ -169,6 +167,13 @@ final class EventRepository {
         if let title { patch["title"] = title }
         if let body { patch["body"] = body }
         if let type { patch["type"] = type.rawValue }
+        if let coverPhotoRef = coverPhotoRef {
+            if let origin = coverPhotoRef {
+                patch["coverPhotoRef"] = origin
+            } else {
+                patch["coverPhotoRef"] = FieldValue.delete()
+            }
+        }
         if let coverImageRef = coverImageRef {
             if let path = coverImageRef {
                 patch["coverImageRef"] = path

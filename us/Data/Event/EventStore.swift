@@ -100,7 +100,7 @@ final class EventStore: ObservableObject {
                 for d in docs {
                     let data = d.data()
                     if let title = data["title"] {
-                        print("RAW title type:", type(of: title), "value:", title)
+                        //print("RAW title type:", type(of: title), "value:", title)
                     } else {
                         print("title missing in doc:", d.documentID)
                     }
@@ -154,6 +154,7 @@ final class EventStore: ObservableObject {
         eventDate: Date,
         type: Event.EventType,
         photoRefs: [String]? = nil,
+        coverPhotoRef: String? = nil,
         coverImageRef: String? = nil,
         coverImageData: Data? = nil,
         icon: Event.EventIcon? = nil,
@@ -169,7 +170,8 @@ final class EventStore: ObservableObject {
                 body: body,
                 type: type,
                 photoRefs: photoRefs,
-                coverImageRef: nil, // set after upload (if any)
+                coverPhotoRef: coverPhotoRef,
+                coverImageRef: nil,
                 icon: icon,
                 location: location
             )
@@ -217,6 +219,24 @@ final class EventStore: ObservableObject {
         "couples/\(coupleId)/events/\(eventId)"
     }
     
+    func updateCoverImage(eventId: String, coverImageData: Data) async {
+        guard let coupleId = coupleStore.coupleId else { return }
+        do {
+            let path = Self.coverImageStoragePath(coupleId: coupleId, eventId: eventId)
+            try await storage.upload(data: coverImageData, toPath: path, contentType: "image/heic")
+            let url = try await storage.downloadURL(forPath: path)
+
+            try await repo.updateEvent(
+                coupleId: coupleId,
+                eventId: eventId,
+                coverImageRef: .some(path),
+                coverImageURL: .some(url.absoluteString)
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+    
     func update(
         eventId: String,
         eventDate: Date? = nil,
@@ -224,7 +244,9 @@ final class EventStore: ObservableObject {
         body: String? = nil,
         type: Event.EventType? = nil,
         photoRefs: [String]? = nil,
-        coverImageRef: String?? = nil,   // ✅ 3-state: ignore / set / clear
+        coverPhotoRef: String?? = nil,
+        coverImageRef: String?? = nil,
+        coverImageURL: String?? = nil,
         icon: Event.EventIcon? = nil,
         location: Event.EventLocation?? = nil
     ) async {
@@ -238,7 +260,9 @@ final class EventStore: ObservableObject {
                 body: body,
                 type: type,
                 photoRefs: photoRefs,
+                coverPhotoRef: coverPhotoRef,
                 coverImageRef: coverImageRef,
+                coverImageURL: coverImageURL,
                 icon: icon,
                 location: location
             )
@@ -422,6 +446,59 @@ final class EventStore: ObservableObject {
         ]
 
         return store
+    }
+    
+    @MainActor
+    func syncCoverFile(eventId: String, coverPhotoRef: String?, eventType: Event.EventType) async {
+        guard let coupleId = coupleStore.coupleId else { return }
+
+        do {
+            // If no cover photo, clear cover refs + delete cover file.
+            guard let coverPhotoRef, !coverPhotoRef.isEmpty else {
+                let coverPath = Self.coverImageStoragePath(coupleId: coupleId, eventId: eventId)
+                try? await storage.delete(atPath: coverPath)
+
+                try await repo.updateEvent(
+                    coupleId: coupleId,
+                    eventId: eventId,
+                    coverImageRef: .some(nil),
+                    coverImageURL: .some(nil)
+                )
+                return
+            }
+
+            // 1) Get original photo URL (storage -> download URL)
+            let originalURL = try await photoRepo.downloadURL(coupleId: coupleId, photoId: coverPhotoRef)
+
+            // 2) Download bytes
+            let (data, _) = try await URLSession.shared.data(from: originalURL)
+
+            // 3) Build default cover HEIC (same behavior as Create for now)
+            guard
+                let image = UIImage(data: data),
+                let cropped = image.centerCropped(toAspect: eventType.coverAspectRatio),
+                let resized = cropped.resized(maxDimension: 800),
+                let heic = resized.heicData(compressionQuality: 0.65)
+            else {
+                return
+            }
+
+            // 4) Upload (overwrite) stable cover path
+            let coverPath = Self.coverImageStoragePath(coupleId: coupleId, eventId: eventId)
+            try await storage.upload(data: heic, toPath: coverPath, contentType: "image/heic")
+
+            // 5) Update refs + URL
+            let downloadURL = try await storage.downloadURL(forPath: coverPath)
+            try await repo.updateEvent(
+                coupleId: coupleId,
+                eventId: eventId,
+                coverImageRef: .some(coverPath),
+                coverImageURL: .some(downloadURL.absoluteString)
+            )
+
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
 }

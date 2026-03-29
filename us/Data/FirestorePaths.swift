@@ -51,8 +51,9 @@ enum FirestorePaths {
 
     // MARK: - Couple subcollections
     static let events = "events"
-    static let goals = "goals"
+    static let goalCards = "goalCards"
     static let widgets = "widgets"
+    static let gameSessions = "gameSessions"
 
     static func eventsCollection(coupleId: String, db: Firestore) -> CollectionReference {
         coupleDoc(coupleId: coupleId, db: db).collection(events)
@@ -62,12 +63,12 @@ enum FirestorePaths {
         eventsCollection(coupleId: coupleId, db: db).document(eventId)
     }
     
-    static func goalsCollection(coupleId: String, db: Firestore) -> CollectionReference {
-        coupleDoc(coupleId: coupleId, db: db).collection(goals)
+    static func goalCardsCollection(coupleId: String, db: Firestore) -> CollectionReference {
+        coupleDoc(coupleId: coupleId, db: db).collection(goalCards)
     }
 
-    static func goalDoc(coupleId: String, goalId: String, db: Firestore) -> DocumentReference {
-        goalsCollection(coupleId: coupleId, db: db).document(goalId)
+    static func goalCardsDoc(coupleId: String, goalCardId: String, db: Firestore) -> DocumentReference {
+        goalCardsCollection(coupleId: coupleId, db: db).document(goalCardId)
     }
     
     static func widgetsCollection(coupleId: String, db: Firestore) -> CollectionReference {
@@ -76,6 +77,14 @@ enum FirestorePaths {
 
     static func widgetDoc(coupleId: String, widgetId: String, db: Firestore) -> DocumentReference {
         widgetsCollection(coupleId: coupleId, db: db).document(widgetId)
+    }
+    
+    static func gameSessionsCollection(coupleId: String, db: Firestore) -> CollectionReference {
+        coupleDoc(coupleId: coupleId, db: db).collection(gameSessions)
+    }
+
+    static func gameSessionDoc(coupleId: String, gameId: String, db: Firestore) -> DocumentReference {
+        gameSessionsCollection(coupleId: coupleId, db: db).document(gameId)
     }
     
     // MARK: - Couple quiz selections/state

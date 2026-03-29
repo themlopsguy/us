@@ -1,5 +1,5 @@
 {
-  "originHash" : "eb89f1d8032e3b9d4227414e05dd07d70205887440b46be5418aa8a0bafb21d2",
+  "originHash" : "ce89863c83edba0ce7ff8d09cf66cc5ba49d4496772a85f32279114de4bb4e00",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -134,6 +134,15 @@
       "state" : {
         "revision" : "540318ecedd63d883069ae7f1ed811a2df00b6ac",
         "version" : "2.4.0"
+      }
+    },
+    {
+      "identity" : "rive-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/rive-app/rive-ios",
+      "state" : {
+        "revision" : "af1c45b2926ae0bdd84a3556909769a6573bb97a",
+        "version" : "6.16.0"
       }
     },
     {

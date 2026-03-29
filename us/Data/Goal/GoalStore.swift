@@ -12,15 +12,17 @@ import FirebaseFirestore
 @MainActor
 final class GoalStore: ObservableObject {
 
-    @Published private(set) var goals: [Goal] = []
+    @Published private(set) var goalCards: [GoalCard] = []
     @Published private(set) var isLoading: Bool = false
     @Published private(set) var errorMessage: String? = nil
 
     private let sessionStore: SessionStore
     private let coupleStore: CoupleStore
     private let repo: GoalRepository
-    private let firestore = FirestoreClient()
+    private let maxCardCount = 6
 
+    private var hasAttemptedDefaultSeed = false
+    private var isSeedingDefaults = false
     private var cancellables = Set<AnyCancellable>()
     private var lastCoupleId: String? = nil
     private nonisolated(unsafe) var listener: ListenerRegistration?
@@ -28,12 +30,16 @@ final class GoalStore: ObservableObject {
     init(
         sessionStore: SessionStore,
         coupleStore: CoupleStore,
-        repo: GoalRepository = .shared
+        repo: GoalRepository = .shared,
+        shouldBind: Bool = true
     ) {
         self.sessionStore = sessionStore
         self.coupleStore = coupleStore
         self.repo = repo
-        bind()
+
+        if shouldBind {
+            bind()
+        }
     }
 
     deinit { stop() }
@@ -59,14 +65,18 @@ final class GoalStore: ObservableObject {
 
     private func handleCoupleChange(_ coupleId: String?) {
         let normalized = coupleId?.trimmingCharacters(in: .whitespacesAndNewlines)
+
         guard let cid = normalized, !cid.isEmpty else {
             reset()
             return
         }
+
         if lastCoupleId == cid, listener != nil { return }
 
         isLoading = true
         errorMessage = nil
+        hasAttemptedDefaultSeed = false
+        isSeedingDefaults = false
         startListening(coupleId: cid)
     }
 
@@ -74,35 +84,22 @@ final class GoalStore: ObservableObject {
         stop()
         lastCoupleId = coupleId
 
-        let query = FirestorePaths
-            .goalsCollection(coupleId: coupleId, db: firestore.db)
-            .order(by: "updatedAt", descending: true)
-            .limit(to: 500)
+        listener = repo.listenGoalCards(coupleId: coupleId) { [weak self] result in
+            guard let self else { return }
 
-        listener = query.addSnapshotListener { [weak self] snap, err in
-            Task { @MainActor in
-                guard let self else { return }
-                if let err {
-                    self.errorMessage = err.localizedDescription
-                    self.isLoading = false
-                    return
+            switch result {
+            case .success(let cards):
+                self.goalCards = cards
+                self.isLoading = false
+                self.errorMessage = nil
+                
+                if cards.isEmpty {
+                    self.seedDefaultsIfNeeded(for: coupleId)
                 }
-                guard let snap else {
-                    self.goals = []
-                    self.isLoading = false
-                    return
-                }
-                do {
-                    self.goals = try snap.documents.map { doc in
-                        var g = try doc.data(as: Goal.self)
-                        g.id = doc.documentID
-                        return g
-                    }
-                    self.isLoading = false
-                } catch {
-                    self.errorMessage = error.localizedDescription
-                    self.isLoading = false
-                }
+
+            case .failure(let error):
+                self.errorMessage = error.localizedDescription
+                self.isLoading = false
             }
         }
     }
@@ -114,39 +111,281 @@ final class GoalStore: ObservableObject {
 
     private func reset() {
         stop()
-        goals = []
+        goalCards = []
         lastCoupleId = nil
+        hasAttemptedDefaultSeed = false
+        isSeedingDefaults = false
         isLoading = false
         errorMessage = nil
     }
 
-    // MARK: - Actions
+    // MARK: - Helpers
+    
+    private var defaultSeedCards: [GoalRepository.SeedGoalCard] {
+        [
+            .init(
+                id: "GoalCard-1",
+                title: "Date Ideas",
+                emoji: "💛",
+                colorKey: "pink",
+                items: [
+                    GoalItem(
+                        id: "date-ideas-1",
+                        title: "Sunset picnic",
+                        notes: "",
+                        status: .open,
+                        dueDate: nil,
+                        completedAt: nil,
+                        completedBy: nil
+                    )
+                ],
+                sortOrder: 0
+            ),
+            .init(
+                id: "GoalCard-2",
+                title: "Trips",
+                emoji: "✈️",
+                colorKey: "blue",
+                items: [
+                    GoalItem(
+                        id: "trips-1",
+                        title: "Plan Italy trip",
+                        notes: "",
+                        status: .open,
+                        dueDate: nil,
+                        completedAt: nil,
+                        completedBy: nil
+                    )
+                ],
+                sortOrder: 1
+            ),
+            .init(
+                id: "GoalCard-3",
+                title: "Bucket List",
+                emoji: "🪣",
+                colorKey: "purple",
+                items: [
+                    GoalItem(
+                        id: "bucket-list-1",
+                        title: "See the northern lights",
+                        notes: "",
+                        status: .open,
+                        dueDate: nil,
+                        completedAt: nil,
+                        completedBy: nil
+                    )
+                ],
+                sortOrder: 2
+            ),
+        ]
+    }
+    
+    private func seedDefaultsIfNeeded(for coupleId: String) {
+        guard !hasAttemptedDefaultSeed, !isSeedingDefaults else { return }
 
-    func create(title: String, notes: String, category: Goal.Category, dueDate: Date?) async {
+        hasAttemptedDefaultSeed = true
+        isSeedingDefaults = true
+
+        Task {
+            do {
+                try await repo.seedDefaultGoalCards(
+                    coupleId: coupleId,
+                    cards: defaultSeedCards
+                )
+            } catch {
+                await MainActor.run {
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+
+            await MainActor.run {
+                self.isSeedingDefaults = false
+            }
+        }
+    }
+
+    // MARK: - Card Actions
+
+    func createCard(
+        title: String,
+        emoji: String,
+        colorKey: String,
+        sortOrder: Int,
+        items: [GoalItem] = []
+    ) async {
         guard let coupleId = coupleStore.coupleId else { return }
+        guard goalCards.count < maxCardCount else { return }
+        guard (0..<maxCardCount).contains(sortOrder) else { return }
+        guard !goalCards.contains(where: { $0.sortOrder == sortOrder }) else { return }
+
         do {
-            _ = try await repo.createGoal(coupleId: coupleId, title: title, notes: notes, category: category, dueDate: dueDate)
+            _ = try await repo.createGoalCard(
+                coupleId: coupleId,
+                title: title,
+                emoji: emoji,
+                colorKey: colorKey,
+                sortOrder: sortOrder,
+                items: items
+            )
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    func markDone(goalId: String) async {
+    func updateCard(
+        cardId: String,
+        title: String? = nil,
+        emoji: String? = nil,
+        colorKey: String? = nil
+    ) async {
         guard let coupleId = coupleStore.coupleId else { return }
-        do { try await repo.markDone(coupleId: coupleId, goalId: goalId) }
-        catch { errorMessage = error.localizedDescription }
+
+        do {
+            try await repo.updateGoalCard(
+                coupleId: coupleId,
+                cardId: cardId,
+                title: title,
+                emoji: emoji,
+                colorKey: colorKey
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
-    func markOpen(goalId: String) async {
+    func deleteCard(cardId: String) async {
         guard let coupleId = coupleStore.coupleId else { return }
-        do { try await repo.markOpen(coupleId: coupleId, goalId: goalId) }
-        catch { errorMessage = error.localizedDescription }
+
+        do {
+            try await repo.deleteGoalCard(coupleId: coupleId, cardId: cardId)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
-    func delete(goalId: String) async {
+    // MARK: - Item Actions
+
+    func replaceItems(cardId: String, items: [GoalItem]) async {
         guard let coupleId = coupleStore.coupleId else { return }
-        do { try await repo.deleteGoal(coupleId: coupleId, goalId: goalId) }
-        catch { errorMessage = error.localizedDescription }
+
+        do {
+            try await repo.updateGoalItems(
+                coupleId: coupleId,
+                cardId: cardId,
+                items: items
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 }
 
+#if DEBUG
+extension GoalStore {
+    func seedPreviewCards(_ cards: [GoalCard]) {
+        self.goalCards = cards
+        self.isLoading = false
+        self.errorMessage = nil
+    }
+
+    static func previewWithCards(
+        sessionStore: SessionStore,
+        coupleStore: CoupleStore
+    ) -> GoalStore {
+        let store = GoalStore(
+            sessionStore: sessionStore,
+            coupleStore: coupleStore,
+            shouldBind: false
+        )
+
+        store.seedPreviewCards([
+            GoalCard(
+                id: "bucket-list",
+                title: "Bucket List",
+                emoji: "🪣",
+                colorKey: "purple",
+                sortOrder: 0,
+                items: [
+                    GoalItem(
+                        id: "bucket-list-1",
+                        title: "See the northern lights",
+                        notes: "",
+                        status: .open,
+                        dueDate: nil,
+                        completedAt: nil,
+                        completedBy: nil
+                    ),
+                    GoalItem(
+                        id: "bucket-list-2",
+                        title: "Ride in a hot air balloon",
+                        notes: "",
+                        status: .open,
+                        dueDate: nil,
+                        completedAt: nil,
+                        completedBy: nil
+                    )
+                ],
+                createdAt: .now,
+                createdBy: "preview-user",
+                updatedAt: .now,
+                updatedBy: "preview-user"
+            ),
+            GoalCard(
+                id: "vacations",
+                title: "Vacations",
+                emoji: "✈️",
+                colorKey: "blue",
+                sortOrder: 1,
+                items: [
+                    GoalItem(
+                        id: "vacations-1",
+                        title: "Plan Italy trip",
+                        notes: "",
+                        status: .open,
+                        dueDate: nil,
+                        completedAt: nil,
+                        completedBy: nil
+                    )
+                ],
+                createdAt: .now,
+                createdBy: "preview-user",
+                updatedAt: .now,
+                updatedBy: "preview-user"
+            ),
+            GoalCard(
+                id: "date-ideas",
+                title: "Date Ideas",
+                emoji: "💛",
+                colorKey: "pink",
+                sortOrder: 2,
+                items: [
+                    GoalItem(
+                        id: "date-ideas-1",
+                        title: "Sunset picnic",
+                        notes: "",
+                        status: .open,
+                        dueDate: nil,
+                        completedAt: nil,
+                        completedBy: nil
+                    ),
+                    GoalItem(
+                        id: "date-ideas-2",
+                        title: "Arcade night",
+                        notes: "",
+                        status: .done,
+                        dueDate: nil,
+                        completedAt: nil,
+                        completedBy: nil
+                    )
+                ],
+                createdAt: .now,
+                createdBy: "preview-user",
+                updatedAt: .now,
+                updatedBy: "preview-user"
+            ),
+        ])
+
+        return store
+    }
+}
+#endif

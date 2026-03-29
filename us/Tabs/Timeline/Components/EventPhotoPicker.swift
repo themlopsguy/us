@@ -13,7 +13,8 @@ struct EventPhotoPicker: View {
     @Binding var selectedItems: [PhotosPickerItem]
     
     let onPhotosPicked: ([Data]) -> Void
-    
+    let maxSelectionCount: Int
+    let helperText: String
     let pickerSize: CGFloat
 
     @State private var isPickerPresented = false
@@ -25,11 +26,15 @@ struct EventPhotoPicker: View {
     
     init(
         selectedItems: Binding<[PhotosPickerItem]>,
-        pickerSize: CGFloat = 24,                  // ✅ default keeps call sites simple
+        pickerSize: CGFloat = 24,
+        maxSelectionCount: Int = 10,
+        helperText: String = "Select up to 10 photos",
         onPhotosPicked: @escaping ([Data]) -> Void
     ) {
         self._selectedItems = selectedItems
         self.pickerSize = pickerSize
+        self.maxSelectionCount = maxSelectionCount
+        self.helperText = helperText
         self.onPhotosPicked = onPhotosPicked
     }
 
@@ -56,7 +61,7 @@ struct EventPhotoPicker: View {
         .photosPicker(
             isPresented: $isPickerPresented,
             selection: $selectedItems,
-            maxSelectionCount: 10,
+            maxSelectionCount: maxSelectionCount,
             matching: .images
         )
         .onChange(of: selectedItems) { _, newItems in

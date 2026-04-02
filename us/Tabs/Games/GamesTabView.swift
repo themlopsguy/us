@@ -10,6 +10,7 @@ import SwiftUI
 struct GamesTabView: View {
     @EnvironmentObject private var coupleStore: CoupleStore
     @EnvironmentObject private var coupleGameSessionStore: CoupleGameSessionStore
+    @EnvironmentObject private var sessionStore: SessionStore
 
     var body: some View {
         Group {
@@ -60,12 +61,15 @@ struct GamesTabView: View {
                     section("Live Games") {
                         VStack(spacing: 12) {
                             ForEach(GamesCatalog.live, id: \.id) { game in
+                                let isPartnerWaiting = coupleGameSessionStore.isPartnerWaiting(for: game.id)
+
                                 NavigationLink {
                                     destinationView(for: game)
                                 } label: {
                                     GameCardView(
                                         game: game,
-                                        session: coupleGameSessionStore.session(for: game.id)
+                                        session: coupleGameSessionStore.session(for: game.id),
+                                        isPartnerWaiting: isPartnerWaiting
                                     )
                                 }
                                 .buttonStyle(.plain)
@@ -122,6 +126,9 @@ struct GamesTabView: View {
         case "quiz":
             QuizGameView()
 
+        case "drawing_challenge":
+            DrawChallengeLiveView()
+
         default:
             ContentUnavailableView(
                 game.title,
@@ -136,12 +143,14 @@ struct GamesTabView: View {
 private struct GameCardView: View {
     let game: Game
     let session: CoupleGameSession
+    var isPartnerWaiting: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 12) {
                 Image(systemName: game.systemImageName)
                     .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(isPartnerWaiting ? Theme.Colors.primary : .primary)
                     .frame(width: 42, height: 42)
                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
@@ -164,14 +173,21 @@ private struct GameCardView: View {
             Divider()
 
             HStack {
-                Text(statusText)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                if isPartnerWaiting {
+                    Text("Your partner wants to play!")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Theme.Colors.primary)
+                } else {
+                    Text(statusText)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
 
                 Spacer()
 
                 Text(actionText)
                     .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(isPartnerWaiting ? Theme.Colors.primary : .primary)
             }
         }
         .padding(16)
@@ -181,7 +197,14 @@ private struct GameCardView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(.quaternary, lineWidth: 1)
+                .stroke(
+                    isPartnerWaiting ? Theme.Colors.primary : Color.clear,
+                    lineWidth: isPartnerWaiting ? 2 : 1
+                )
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(.quaternary, lineWidth: isPartnerWaiting ? 0 : 1)
         )
     }
 
@@ -198,6 +221,8 @@ private struct GameCardView: View {
         switch session.status {
         case .notStarted:
             return "Not started"
+        case .waiting:
+            return "Waiting"
         case .active:
             return "In progress"
         case .paused:
@@ -208,7 +233,8 @@ private struct GameCardView: View {
     }
 
     private var actionText: String {
-        session.isActive ? "Continue" : "Open"
+        if isPartnerWaiting { return "Join" }
+        return session.isActive ? "Continue" : "Open"
     }
 }
 

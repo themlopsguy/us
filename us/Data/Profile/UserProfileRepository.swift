@@ -189,6 +189,24 @@ final class UserProfileRepository {
         ], merge: true)
     }
     
+    // MARK: - FCM Token
+
+    func saveFCMToken(_ token: String) async throws {
+        let uid = try requireUID()
+        let ref = userDocRef(uid: uid)
+
+        // Only write if the token has actually changed to avoid
+        // triggering reactive listener loops.
+        let snap = try await ref.getDocument()
+        let existingToken = snap.data()?["fcmToken"] as? String
+        guard existingToken != token else { return }
+
+        try await client.set(ref, [
+            "fcmToken": token,
+            "updatedAt": Date()
+        ], merge: true)
+    }
+
     // MARK: - Devices (push-ready schema, no push implementation yet)
 
     /// Upserts the device doc at: users/{uid}/devices/{deviceId}

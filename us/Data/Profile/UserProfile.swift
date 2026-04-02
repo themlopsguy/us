@@ -19,4 +19,7 @@ struct UserProfile: Codable {
     var displayName: String?
     var notificationsEnabled: Bool
     var onboardingCompleted: Bool
+
+    /// FCM push token for the current device. Written on app launch.
+    var fcmToken: String?
 }

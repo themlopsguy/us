@@ -81,6 +81,52 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
+    /// Creates a waiting session for a live game. The initiator's UID is recorded
+    /// and they become the first participant.
+    func startWaitingSession(for gameId: String) async {
+        guard let coupleId = normalizedCoupleId else { return }
+        guard let uid = sessionStore.userID else { return }
+
+        do {
+            try await repo.upsertSession(
+                coupleId: coupleId,
+                gameId: gameId,
+                status: .waiting,
+                isActive: false,
+                initiatedBy: uid,
+                participants: [uid]
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// The partner joins an existing waiting session by appending themselves
+    /// to participants and flipping the status to active.
+    func joinSession(for gameId: String) async {
+        guard let coupleId = normalizedCoupleId else { return }
+
+        do {
+            try await repo.joinSession(coupleId: coupleId, gameId: gameId)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Returns true when the partner (not the current user) is waiting for them to join.
+    func isPartnerWaiting(for gameId: String) -> Bool {
+        guard let uid = sessionStore.userID else { return false }
+        let session = self.session(for: gameId)
+        return session.status == .waiting && session.initiatedBy != uid
+    }
+
+    // MARK: - Helpers
+
+    private var normalizedCoupleId: String? {
+        let trimmed = coupleStore.coupleId?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (trimmed?.isEmpty == true) ? nil : trimmed
+    }
+
     // MARK: - Binding
 
     private func bind() {

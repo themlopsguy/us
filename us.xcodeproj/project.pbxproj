@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A73D8B102F3CD48A00CBCFED /* SwiftyCrop in Frameworks */ = {isa = PBXBuildFile; productRef = A73D8B0F2F3CD48A00CBCFED /* SwiftyCrop */; };
+		A75C9DB52F7B1ADA0008F1D5 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = A75C9DB42F7B1ADA0008F1D5 /* FirebaseMessaging */; };
 		A767FB832F33E58F00091787 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A767FB822F33E58F00091787 /* FirebaseAuth */; };
 		A767FB852F33E58F00091787 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A767FB842F33E58F00091787 /* FirebaseFirestore */; };
 		A7C264992F4574A6005E6FAE /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = A7C264982F4574A6005E6FAE /* Kingfisher */; };
@@ -118,6 +119,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A75C9DB52F7B1ADA0008F1D5 /* FirebaseMessaging in Frameworks */,
 				A7C264992F4574A6005E6FAE /* Kingfisher in Frameworks */,
 				A7E574832F3A3EAD00C74DF5 /* ElegantEmojiPicker in Frameworks */,
 				A7E2E69A2F62679D006A063D /* RiveRuntime in Frameworks */,
@@ -216,6 +218,7 @@
 				A73D8B0F2F3CD48A00CBCFED /* SwiftyCrop */,
 				A7C264982F4574A6005E6FAE /* Kingfisher */,
 				A7E2E6992F62679D006A063D /* RiveRuntime */,
+				A75C9DB42F7B1ADA0008F1D5 /* FirebaseMessaging */,
 			);
 			productName = us;
 			productReference = A767FB502F33DF9900091787 /* us.app */;
@@ -870,6 +873,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A73D8B0E2F3CD48A00CBCFED /* XCRemoteSwiftPackageReference "SwiftyCrop" */;
 			productName = SwiftyCrop;
+		};
+		A75C9DB42F7B1ADA0008F1D5 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A767FB812F33E58F00091787 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
 		};
 		A767FB822F33E58F00091787 /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -10,6 +10,7 @@ import FirebaseFirestore
 
 enum CoupleGameSessionStatus: String, Codable, Hashable {
     case notStarted
+    case waiting
     case active
     case paused
     case completed
@@ -24,6 +25,8 @@ struct CoupleGameSession: Codable, Identifiable, Hashable {
     let isActive: Bool
     let startedBy: String?
     let currentTurnUserId: String?
+    let initiatedBy: String?
+    let participants: [String]?
     let startedAt: Date?
     let updatedAt: Date?
     let completedAt: Date?
@@ -36,6 +39,8 @@ struct CoupleGameSession: Codable, Identifiable, Hashable {
         isActive: Bool,
         startedBy: String? = nil,
         currentTurnUserId: String? = nil,
+        initiatedBy: String? = nil,
+        participants: [String]? = nil,
         startedAt: Date? = nil,
         updatedAt: Date? = nil,
         completedAt: Date? = nil
@@ -47,8 +52,15 @@ struct CoupleGameSession: Codable, Identifiable, Hashable {
         self.isActive = isActive
         self.startedBy = startedBy
         self.currentTurnUserId = currentTurnUserId
+        self.initiatedBy = initiatedBy
+        self.participants = participants
         self.startedAt = startedAt
         self.updatedAt = updatedAt
         self.completedAt = completedAt
+    }
+
+    /// True when both couple members have joined the session.
+    var bothParticipantsJoined: Bool {
+        (participants?.count ?? 0) >= 2
     }
 }

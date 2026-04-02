@@ -8,10 +8,14 @@
 import SwiftUI
 import CoreData
 import FirebaseAuth
+import Combine
+import FirebaseMessaging
 
 @main
 struct usApp: App {
     
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+
     @StateObject private var sessionStore: SessionStore
     @StateObject private var userProfileStore: UserProfileStore
     @StateObject private var coupleStore: CoupleStore
@@ -30,7 +34,7 @@ struct usApp: App {
         FirebaseBootstrapper.configureIfNeeded()
         
 //                #if DEBUG
-//                try? Auth.auth().signOut()
+                //try? Auth.auth().signOut()
 ////                Task {
 ////                    await ExerciseSeedService.seedAllExercises(ExerciseSeeds.all)
 ////                }
@@ -88,6 +92,34 @@ struct usApp: App {
                 .environmentObject(quizBankStore)
                 .environmentObject(coupleQuizStore)
                 .environmentObject(coupleGameSessionStore)
+                .onReceive(sessionStore.$userID.removeDuplicates()) { uid in
+                    guard uid != nil else { return }
+                    NotificationManager.shared.requestPermissionAndRegister()
+                    Task {
+                        await NotificationManager.shared.saveFCMTokenIfAvailable()
+                    }
+                }
         }
+    }
+}
+
+class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Messaging.messaging().apnsToken = deviceToken
+        print("[AppDelegate] APNs token set on Messaging")
+    }
+
+    private var isDebug: Bool {
+        #if DEBUG
+        return true
+        #else
+        return false
+        #endif
+    }
+
+    func application(_ application: UIApplication,
+                     didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        print("[AppDelegate] APNs registration failed: \(error)")
     }
 }

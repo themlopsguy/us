@@ -32,7 +32,7 @@ enum GamesCatalog {
             title: "Drawing Challenge",
             subtitle: "Draw something and let your partner guess.",
             mode: .live,
-            isActive: false,
+            isActive: true,
             sortOrder: 2,
             systemImageName: "pencil.and.scribble"
         )

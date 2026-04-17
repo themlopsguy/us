@@ -8,19 +8,24 @@
 import SwiftUI
 
 struct GamesTabView: View {
+    enum Section: Hashable { case games, quiz }
+
     @EnvironmentObject private var coupleStore: CoupleStore
     @EnvironmentObject private var coupleGameSessionStore: CoupleGameSessionStore
     @EnvironmentObject private var sessionStore: SessionStore
+
+    @State private var selectedSection: Section = .games
 
     var body: some View {
         Group {
             if !coupleStore.hasCoupleContainer {
                 noCoupleState
+                    .navigationTitle(navigationTitle)
             } else {
-                gamesContent
+                sectionedContent
+                    .navigationTitle(navigationTitle)
             }
         }
-        .navigationTitle("Games")
         .alert(
             "Something went wrong",
             isPresented: Binding(
@@ -31,6 +36,29 @@ struct GamesTabView: View {
             Button("OK") { }
         } message: {
             Text(coupleGameSessionStore.errorMessage ?? "Unknown error")
+        }
+    }
+
+    private var navigationTitle: String {
+        selectedSection == .games ? "Games" : "Quiz"
+    }
+
+    private var sectionedContent: some View {
+        VStack(spacing: 0) {
+            GamesSegmentedBar(
+                sections: [(.games, "Games"), (.quiz, "Quiz")],
+                selection: $selectedSection
+            )
+
+            TabView(selection: $selectedSection) {
+                gamesContent
+                    .tag(Section.games)
+
+                QuizHomeView()
+                    .tag(Section.quiz)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .animation(.easeInOut(duration: 0.2), value: selectedSection)
         }
     }
 
@@ -123,9 +151,6 @@ struct GamesTabView: View {
     @ViewBuilder
     private func destinationView(for game: Game) -> some View {
         switch game.id {
-        case "quiz":
-            QuizGameView()
-
         case "drawing_challenge":
             DrawChallengeLiveView()
 

@@ -30,6 +30,9 @@ struct Couple: Codable {
     
     var beginningThumbnailRef: String?
     var beginningThumbnailURL: String?
+
+    /// Couple score — starts at 100 when the couple links up.
+    var coupleScore: Int?
     
     var isSoloPending: Bool {
         status == .pending && memberCount == 1

@@ -142,6 +142,12 @@ final class UserProfileRepository {
         let docRef = userDocRef(uid: uid)
         return try await client.get(docRef, as: UserProfile.self)
     }
+
+    /// Fetches any user's profile by UID (not just the current user).
+    func fetchProfile(uid: String) async throws -> UserProfile {
+        let docRef = userDocRef(uid: uid)
+        return try await client.get(docRef, as: UserProfile.self)
+    }
     
     func setDisplayName(_ name: String?) async throws {
         let uid = try requireUID()

@@ -120,6 +120,191 @@ final class CoupleGameSessionStore: ObservableObject {
         return session.status == .waiting && session.initiatedBy != uid
     }
 
+    // MARK: - Drawing Challenge
+
+    /// Randomly assigns drawer/guesser roles from the participants and writes to Firestore.
+    /// Pass `participantIds` explicitly when local state may not yet reflect the join.
+    func assignDrawingRoles(for gameId: String, participantIds: [String]? = nil) async {
+        guard let coupleId = normalizedCoupleId else { return }
+
+        let ids = participantIds ?? session(for: gameId).participants
+        guard let participants = ids, participants.count >= 2 else { return }
+
+        let shuffled = participants.shuffled()
+        let drawer = shuffled[0]
+        let guesser = shuffled[1]
+
+        do {
+            try await repo.assignDrawingRoles(
+                coupleId: coupleId,
+                gameId: gameId,
+                drawerUserId: drawer,
+                guesserUserId: guesser
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Advances the drawing game phase.
+    func setDrawingGamePhase(for gameId: String, phase: DrawingGamePhase) async {
+        guard let coupleId = normalizedCoupleId else { return }
+
+        do {
+            try await repo.setDrawingGamePhase(coupleId: coupleId, gameId: gameId, phase: phase)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Sets the target word (drawer only).
+    func setTargetWord(for gameId: String, word: String) async {
+        guard let coupleId = normalizedCoupleId else { return }
+
+        do {
+            try await repo.setTargetWord(coupleId: coupleId, gameId: gameId, word: word)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Streams the in-progress stroke points to Firestore. Throttled to avoid
+    /// excessive writes — only sends if enough time has passed since the last update.
+    private var lastActiveStrokeUpdate: Date = .distantPast
+
+    func updateActiveStroke(for gameId: String, points: [DrawingPoint]) async {
+        let now = Date()
+        // Throttle: only write every 150ms
+        guard now.timeIntervalSince(lastActiveStrokeUpdate) >= 0.15 else { return }
+        lastActiveStrokeUpdate = now
+
+        guard let coupleId = normalizedCoupleId else { return }
+
+        do {
+            try await repo.updateActiveStroke(coupleId: coupleId, gameId: gameId, points: points)
+        } catch {
+            // Silently drop throttled write errors to avoid spamming
+        }
+    }
+
+    /// Completes the active stroke: moves it to the strokes array and clears activeStroke.
+    func completeStroke(for gameId: String, stroke: DrawingStroke) async {
+        guard let coupleId = normalizedCoupleId else { return }
+
+        do {
+            try await repo.completeActiveStroke(coupleId: coupleId, gameId: gameId, stroke: stroke)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Clears all strokes from the canvas.
+    func clearStrokes(for gameId: String) async {
+        guard let coupleId = normalizedCoupleId else { return }
+
+        do {
+            try await repo.clearStrokes(coupleId: coupleId, gameId: gameId)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Checks if a guess matches the target word.
+    func checkGuess(for gameId: String, guess: String) -> Bool {
+        let session = self.session(for: gameId)
+        guard let target = session.targetWord else { return false }
+        return guess.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) == target
+    }
+
+    /// Records a wrong guess in Firestore so both devices see it.
+    func recordWrongGuess(for gameId: String, guess: String) async {
+        guard let coupleId = normalizedCoupleId else { return }
+
+        do {
+            try await repo.recordWrongGuess(coupleId: coupleId, gameId: gameId, guess: guess)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Sets the game as lost with a reason ("timeUp" or "tooManyGuesses").
+    func setGameLost(for gameId: String, reason: String) async {
+        guard let coupleId = normalizedCoupleId else { return }
+
+        do {
+            try await repo.setGameLost(coupleId: coupleId, gameId: gameId, reason: reason)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Resets drawing game fields for a new round.
+    func resetDrawingGame(for gameId: String) async {
+        guard let coupleId = normalizedCoupleId else { return }
+
+        do {
+            try await repo.resetDrawingGame(coupleId: coupleId, gameId: gameId)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Signals to the partner that this user has left the game early.
+    func leaveGame(for gameId: String) async {
+        guard let coupleId = normalizedCoupleId else { return }
+
+        do {
+            try await repo.leaveGame(coupleId: coupleId, gameId: gameId)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Marks the game phase as completed (guesser won).
+    func setGameWon(for gameId: String) async {
+        guard let coupleId = normalizedCoupleId else { return }
+
+        do {
+            try await repo.setGameWon(coupleId: coupleId, gameId: gameId)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Deletes the game session document entirely. Used when a live game ends.
+    func deleteSession(for gameId: String) async {
+        guard let coupleId = normalizedCoupleId else { return }
+
+        do {
+            try await repo.clearSession(coupleId: coupleId, gameId: gameId)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Fetches the partner's display name.
+    func partnerDisplayName() async -> String? {
+        guard let uid = sessionStore.userID else { return nil }
+        guard let partnerUID = coupleStore.partnerUID(currentUID: uid) else { return nil }
+
+        do {
+            let profile = try await UserProfileRepository.shared.fetchProfile(uid: partnerUID)
+            return profile.displayName
+        } catch {
+            return nil
+        }
+    }
+
+    /// Whether the current user is the initiator (used to decide who writes roles).
+    func isInitiator(for gameId: String) -> Bool {
+        sessionStore.userID == session(for: gameId).initiatedBy
+    }
+
+    /// Whether the current user is the drawer.
+    func isDrawer(for gameId: String) -> Bool {
+        sessionStore.userID == session(for: gameId).drawerUserId
+    }
+
     // MARK: - Helpers
 
     private var normalizedCoupleId: String? {

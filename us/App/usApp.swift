@@ -24,8 +24,7 @@ struct usApp: App {
     @StateObject private var widgetsStore: WidgetStore
     @StateObject private var photosStore: PhotoStore
     @StateObject private var drawingsStore: DrawingStore
-    @StateObject private var quizBankStore: QuizBankStore
-    @StateObject private var coupleQuizStore: CoupleQuizStore
+    @StateObject private var quizAnswersStore: QuizAnswersStore
     @StateObject private var coupleGameSessionStore: CoupleGameSessionStore
     @StateObject private var appState: AppState
     
@@ -51,8 +50,7 @@ struct usApp: App {
         let photos = PhotoStore(sessionStore: session, coupleStore: couple)
         let drawings = DrawingStore(sessionStore: session, coupleStore: couple)
 
-        let quizBank = QuizBankStore(sessionStore: session)
-        let coupleQuiz = CoupleQuizStore(sessionStore: session, coupleStore: couple)
+        let quizAnswers = QuizAnswersStore(sessionStore: session, coupleStore: couple)
         let coupleGameSessions = CoupleGameSessionStore(sessionStore: session, coupleStore: couple)
 
         let appState = AppState(
@@ -70,8 +68,7 @@ struct usApp: App {
         _photosStore = StateObject(wrappedValue: photos)
         _drawingsStore = StateObject(wrappedValue: drawings)
 
-        _quizBankStore = StateObject(wrappedValue: quizBank)
-        _coupleQuizStore = StateObject(wrappedValue: coupleQuiz)
+        _quizAnswersStore = StateObject(wrappedValue: quizAnswers)
         _coupleGameSessionStore = StateObject(wrappedValue: coupleGameSessions)
         _appState = StateObject(wrappedValue: appState)
     }
@@ -89,8 +86,7 @@ struct usApp: App {
                 .environmentObject(widgetsStore)
                 .environmentObject(photosStore)
                 .environmentObject(drawingsStore)
-                .environmentObject(quizBankStore)
-                .environmentObject(coupleQuizStore)
+                .environmentObject(quizAnswersStore)
                 .environmentObject(coupleGameSessionStore)
                 .onReceive(sessionStore.$userID.removeDuplicates()) { uid in
                     guard uid != nil else { return }

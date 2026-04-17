@@ -275,7 +275,8 @@ final class CoupleRepository {
             transaction.updateData([
                 "members": FieldValue.arrayUnion([uid]),
                 "memberCount": 2,
-                "status": Couple.Status.active.rawValue
+                "status": Couple.Status.active.rawValue,
+                "coupleScore": 100
             ], forDocument: coupleRef)
 
             transaction.updateData([
@@ -410,13 +411,9 @@ final class CoupleRepository {
         try await deleteAllDocuments(in: FirestorePaths.eventsCollection(coupleId: coupleId, db: db))
         try await deleteAllDocuments(in: FirestorePaths.goalCardsCollection(coupleId: coupleId, db: db))
         try await deleteAllDocuments(in: FirestorePaths.widgetsCollection(coupleId: coupleId, db: db))
-        try await deleteAllDocuments(in: FirestorePaths.selectedQuizQuestionsCollection(coupleId: coupleId, db: db))
+        try await deleteAllDocuments(in: FirestorePaths.quizAnswersCollection(coupleId: coupleId, db: db))
         try await deleteAllDocuments(in: FirestorePaths.photosCollection(coupleId: coupleId, db: db))
         try await deleteAllDocuments(in: FirestorePaths.drawingsCollection(coupleId: coupleId, db: db))
-
-        // quizState is modeled as a collection with a known "current" doc
-        let quizStateRef = FirestorePaths.quizStateDoc(coupleId: coupleId, db: db)
-        try? await quizStateRef.delete()
 
         let coupleRef = FirestorePaths.coupleDoc(coupleId: coupleId, db: db)
         try await coupleRef.delete()

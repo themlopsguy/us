@@ -164,31 +164,66 @@ final class WidgetContentService {
 
     // MARK: - QUIZ
 
+    /// Resolves a quiz widget against the bundled `QuizCatalog`. No Firestore
+    /// reads — the catalog is shipped with the app.
+    ///
+    /// Modes:
+    ///   - `.fixed`  — `questionId` is expected to be `"{quizId}:{questionId}"`;
+    ///                 on parse failure, falls back to the daily rotation.
+    ///   - `.current` — deterministic daily pick across the whole catalog,
+    ///                  so both partners see the same question on the same day.
     private func resolveQuiz(coupleId: String, config: QuizWidgetConfig) async throws -> QuizContent {
-        // Determine which question id to show
-        let questionId: String
+        if config.mode == .fixed,
+           let raw = config.questionId,
+           let resolved = Self.resolveFixedQuestion(from: raw) {
+            return resolved
+        }
+        return try Self.dailyQuizContent(coupleId: coupleId)
+    }
 
-        switch config.mode {
-        case .fixed:
-            guard let fixed = config.questionId, fixed.isEmpty == false else {
-                throw NSError(domain: "WidgetContentService", code: 1, userInfo: [NSLocalizedDescriptionKey: "No fixed question selected"])
-            }
-            questionId = fixed
+    private static func resolveFixedQuestion(from raw: String) -> QuizContent? {
+        let parts = raw.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: true)
+        guard parts.count == 2 else { return nil }
+        let quizId = String(parts[0])
+        let questionId = String(parts[1])
 
-        case .current:
-            let stateRef = FirestorePaths.quizStateDoc(coupleId: coupleId, db: firestore.db)
-            let snap = try await stateRef.getDocument()
-            if snap.exists, let state = try? snap.data(as: QuizState.self), let active = state.activeQuestionId, active.isEmpty == false {
-                questionId = active
-            } else {
-                throw NSError(domain: "WidgetContentService", code: 2, userInfo: [NSLocalizedDescriptionKey: "No active quiz question set"])
-            }
+        guard let quiz = QuizCatalog.shared.quiz(id: quizId),
+              let question = quiz.questions.first(where: { $0.id == questionId }) else {
+            return nil
         }
 
-        let questionRef = FirestorePaths.quizQuestionDoc(questionId: questionId, db: firestore.db)
-        let q = try await firestore.get(questionRef, as: QuizQuestion.self)
+        return QuizContent(
+            questionId: "\(quizId):\(questionId)",
+            prompt: question.prompt,
+            category: quiz.category.rawValue
+        )
+    }
 
-        return QuizContent(questionId: questionId, prompt: q.prompt, category: q.category)
+    private static func dailyQuizContent(coupleId: String) throws -> QuizContent {
+        let flatQuestions: [(quizId: String, question: QuizQuestion, category: QuizCategory)] =
+            QuizCatalog.shared.allQuizzes.flatMap { quiz in
+                quiz.questions.map { (quiz.id, $0, quiz.category) }
+            }
+
+        guard !flatQuestions.isEmpty else {
+            throw NSError(
+                domain: "WidgetContentService",
+                code: 3,
+                userInfo: [NSLocalizedDescriptionKey: "No quiz questions available"]
+            )
+        }
+
+        // Deterministic index from day-of-epoch + a stable hash of coupleId.
+        let dayIndex = Int(Date().timeIntervalSince1970 / 86_400)
+        let coupleSalt = coupleId.unicodeScalars.reduce(0) { $0 &+ Int($1.value) }
+        let index = abs(dayIndex &+ coupleSalt) % flatQuestions.count
+        let pick = flatQuestions[index]
+
+        return QuizContent(
+            questionId: "\(pick.quizId):\(pick.question.id)",
+            prompt: pick.question.prompt,
+            category: pick.category.rawValue
+        )
     }
 
     // MARK: - PHOTO

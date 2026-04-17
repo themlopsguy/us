@@ -13,7 +13,6 @@ enum FirestorePaths {
     static let users = "users"
     static let couples = "couples"
     static let inviteCodes = "inviteCodes"
-    static let quizQuestions = "quizQuestions"
     static let photos = "photos"
     static let drawings = "drawings"
 
@@ -31,15 +30,6 @@ enum FirestorePaths {
     /// Document ID IS the invite code (e.g., inviteCodes/K7Q9X3MP)
     static func inviteCodeDoc(code: String, db: Firestore) -> DocumentReference {
         db.collection(inviteCodes).document(code)
-    }
-    
-    // MARK: - Quiz Questions
-    static func quizQuestionDoc(questionId: String, db: Firestore) -> DocumentReference {
-        db.collection(quizQuestions).document(questionId)
-    }
-
-    static func quizQuestionsCollection(db: Firestore) -> CollectionReference {
-        db.collection(quizQuestions)
     }
     
     // MARK: - User subcollections
@@ -87,20 +77,15 @@ enum FirestorePaths {
         gameSessionsCollection(coupleId: coupleId, db: db).document(gameId)
     }
     
-    // MARK: - Couple quiz selections/state
-    static let selectedQuizQuestions = "selectedQuizQuestions"
-    static let quizState = "quizState"
+    // MARK: - Couple quiz answers
+    static let quizAnswers = "quizAnswers"
 
-    static func selectedQuizQuestionsCollection(coupleId: String, db: Firestore) -> CollectionReference {
-        coupleDoc(coupleId: coupleId, db: db).collection(selectedQuizQuestions)
+    static func quizAnswersCollection(coupleId: String, db: Firestore) -> CollectionReference {
+        coupleDoc(coupleId: coupleId, db: db).collection(quizAnswers)
     }
 
-    static func selectedQuizQuestionDoc(coupleId: String, selectionId: String, db: Firestore) -> DocumentReference {
-        selectedQuizQuestionsCollection(coupleId: coupleId, db: db).document(selectionId)
-    }
-
-    static func quizStateDoc(coupleId: String, db: Firestore) -> DocumentReference {
-        coupleDoc(coupleId: coupleId, db: db).collection(quizState).document("current")
+    static func quizAnswersDoc(coupleId: String, quizId: String, db: Firestore) -> DocumentReference {
+        quizAnswersCollection(coupleId: coupleId, db: db).document(quizId)
     }
     
     // MARK: - Photos collection

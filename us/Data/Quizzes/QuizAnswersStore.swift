@@ -1,0 +1,217 @@
+//
+//  QuizAnswersStore.swift
+//  us
+//
+//  Created by Grant Rosario on 4/14/26.
+//
+
+import Foundation
+import Combine
+
+/// Holds per-couple quiz answer docs loaded on demand. Quizzes are turn-based
+/// (no live sync), so this uses one-shot reads rather than Firestore listeners.
+///
+/// Typical flow:
+///   - Quiz tab appears -> call `refresh()`
+///   - User answers a question -> call `writeAnswer(...)` (optimistically updates local)
+///   - User finishes -> call `markCompleted(...)` (optimistically updates local)
+@MainActor
+final class QuizAnswersStore: ObservableObject {
+
+    @Published private(set) var answersByQuizId: [String: QuizAnswersDoc] = [:]
+    @Published private(set) var isLoading: Bool = false
+    @Published private(set) var errorMessage: String? = nil
+
+    private let sessionStore: SessionStore
+    private let coupleStore: CoupleStore
+    private let repo: QuizAnswersRepository
+
+    private var cancellables = Set<AnyCancellable>()
+    private var lastLoadedCoupleId: String? = nil
+
+    init(
+        sessionStore: SessionStore,
+        coupleStore: CoupleStore,
+        repo: QuizAnswersRepository = .shared
+    ) {
+        self.sessionStore = sessionStore
+        self.coupleStore = coupleStore
+        self.repo = repo
+        bind()
+    }
+
+    // MARK: - Derived access
+
+    /// Returns the submission for the given user on the given quiz, if any.
+    func submission(quizId: String, uid: String) -> QuizSubmission? {
+        answersByQuizId[quizId]?.submissions[uid]
+    }
+
+    /// Returns the viewer's own submission for a quiz.
+    func mySubmission(quizId: String) -> QuizSubmission? {
+        guard let uid = sessionStore.userID else { return nil }
+        return submission(quizId: quizId, uid: uid)
+    }
+
+    /// Returns the partner's submission for a quiz (if any).
+    func partnerSubmission(quizId: String) -> QuizSubmission? {
+        guard let uid = sessionStore.userID,
+              let partnerUID = coupleStore.partnerUID(currentUID: uid) else {
+            return nil
+        }
+        return submission(quizId: quizId, uid: partnerUID)
+    }
+
+    /// Computes the status of a quiz from the current viewer's perspective.
+    func status(for quizId: String) -> QuizStatus {
+        let me = mySubmission(quizId: quizId)
+        let partner = partnerSubmission(quizId: quizId)
+
+        let iDone = me?.isCompleted == true
+        let partnerDone = partner?.isCompleted == true
+
+        if iDone && partnerDone { return .completed }
+        if iDone && !partnerDone { return .waitingOnPartner }
+        if !iDone && partnerDone { return .partnerWaitingOnYou }
+        if me != nil { return .inProgress }
+        return .unanswered
+    }
+
+    // MARK: - Actions
+
+    /// Re-reads all quiz answer docs for the current couple.
+    func refresh() async {
+        guard let coupleId = normalizedCoupleId else {
+            answersByQuizId = [:]
+            return
+        }
+
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+
+        do {
+            let docs = try await repo.fetchAllAnswers(coupleId: coupleId)
+            var byId: [String: QuizAnswersDoc] = [:]
+            for doc in docs {
+                byId[doc.quizId] = doc
+            }
+            answersByQuizId = byId
+            lastLoadedCoupleId = coupleId
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Records an answer for the current user on a quiz question. Optimistically
+    /// updates local state so the UI reflects the answer immediately.
+    func writeAnswer(quizId: String, questionId: String, value: String) async {
+        guard let coupleId = normalizedCoupleId else {
+            errorMessage = "No couple loaded yet — can't save answer."
+            return
+        }
+        guard let uid = sessionStore.userID else {
+            errorMessage = "Not signed in — can't save answer."
+            return
+        }
+
+        // Optimistic local update.
+        var doc = answersByQuizId[quizId] ?? QuizAnswersDoc(quizId: quizId)
+        var sub = doc.submissions[uid] ?? QuizSubmission()
+        sub.answers[questionId] = value
+        doc.submissions[uid] = sub
+        answersByQuizId[quizId] = doc
+
+        do {
+            try await repo.writeAnswer(
+                coupleId: coupleId,
+                quizId: quizId,
+                questionId: questionId,
+                value: value
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Marks the current user's submission as complete.
+    func markCompleted(quizId: String) async {
+        guard let coupleId = normalizedCoupleId else {
+            errorMessage = "No couple loaded yet — can't mark quiz complete."
+            return
+        }
+        guard let uid = sessionStore.userID else {
+            errorMessage = "Not signed in — can't mark quiz complete."
+            return
+        }
+
+        // Optimistic local update.
+        if var doc = answersByQuizId[quizId],
+           var sub = doc.submissions[uid] {
+            sub.completedAt = Date()
+            doc.submissions[uid] = sub
+            answersByQuizId[quizId] = doc
+        }
+
+        do {
+            try await repo.markCompleted(coupleId: coupleId, quizId: quizId)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Clears any surfaced error. Called after the UI has shown it.
+    func clearError() {
+        errorMessage = nil
+    }
+
+    // MARK: - Binding
+
+    private func bind() {
+        sessionStore.$userID
+            .removeDuplicates()
+            .sink { [weak self] uid in
+                guard let self else { return }
+                if uid == nil {
+                    self.reset()
+                }
+            }
+            .store(in: &cancellables)
+
+        coupleStore.$couple
+            .map { _ in self.coupleStore.coupleId }
+            .removeDuplicates()
+            .sink { [weak self] coupleId in
+                guard let self else { return }
+                self.handleCoupleChange(coupleId)
+            }
+            .store(in: &cancellables)
+    }
+
+    private func handleCoupleChange(_ coupleId: String?) {
+        let normalized = coupleId?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let cid = normalized, !cid.isEmpty else {
+            reset()
+            return
+        }
+
+        // Couple changed — drop stale data and refetch on next access.
+        if lastLoadedCoupleId != cid {
+            answersByQuizId = [:]
+            lastLoadedCoupleId = nil
+            errorMessage = nil
+        }
+    }
+
+    private var normalizedCoupleId: String? {
+        let trimmed = coupleStore.coupleId?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (trimmed?.isEmpty == true) ? nil : trimmed
+    }
+
+    private func reset() {
+        answersByQuizId = [:]
+        isLoading = false
+        errorMessage = nil
+        lastLoadedCoupleId = nil
+    }
+}

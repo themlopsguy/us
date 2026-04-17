@@ -10,15 +10,6 @@ import Foundation
 enum GamesCatalog {
     static let all: [Game] = [
         Game(
-            id: "quiz",
-            title: "Quiz",
-            subtitle: "Answer thoughtful questions together.",
-            mode: .turnBased,
-            isActive: true,
-            sortOrder: 0,
-            systemImageName: "questionmark.circle"
-        ),
-        Game(
             id: "this_or_that",
             title: "This or That",
             subtitle: "Pick between two options and compare answers.",

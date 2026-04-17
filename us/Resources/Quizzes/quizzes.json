@@ -1,0 +1,492 @@
+{
+  "topics": [
+    {
+      "id": "just_starting",
+      "title": "Just Starting",
+      "emoji": "💞",
+      "order": 1,
+      "quizzes": [
+        {
+          "id": "js_would_you_rather",
+          "title": "Would You Rather?",
+          "category": "wouldYouRather",
+          "order": 1,
+          "questions": [
+            {
+              "id": "q1",
+              "prompt": "Relaxing evening?",
+              "optionA": "Movie at home",
+              "optionB": "Dinner out"
+            },
+            {
+              "id": "q2",
+              "prompt": "Weekend trip?",
+              "optionA": "Beach getaway",
+              "optionB": "Mountain cabin"
+            },
+            {
+              "id": "q3",
+              "prompt": "Start the day?",
+              "optionA": "Coffee run together",
+              "optionB": "Sleep in late"
+            }
+          ]
+        },
+        {
+          "id": "js_daily_life",
+          "title": "Daily Life",
+          "category": "wouldYouRather",
+          "order": 2,
+          "questions": [
+            {
+              "id": "getting_started_daily_life_q01",
+              "prompt": "Would you rather?",
+              "optionA": "Start your day early",
+              "optionAEmoji": "🌅",
+              "optionB": "Stay up late",
+              "optionBEmoji": "🌙"
+            },
+            {
+              "id": "getting_started_daily_life_q02",
+              "prompt": "Would you rather?",
+              "optionA": "Take your time getting ready",
+              "optionAEmoji": "🪞",
+              "optionB": "Get ready quickly",
+              "optionBEmoji": "⚡"
+            },
+            {
+              "id": "getting_started_daily_life_q03",
+              "prompt": "Would you rather?",
+              "optionA": "Keep a full schedule",
+              "optionAEmoji": "📅",
+              "optionB": "Have lots of free time",
+              "optionBEmoji": "🛋️"
+            },
+            {
+              "id": "getting_started_daily_life_q04",
+              "prompt": "Would you rather?",
+              "optionA": "Keep everything neat at home",
+              "optionAEmoji": "🧺",
+              "optionB": "Not worry too much about tidiness",
+              "optionBEmoji": "😌"
+            },
+            {
+              "id": "getting_started_daily_life_q05",
+              "prompt": "Would you rather?",
+              "optionA": "Cook a meal",
+              "optionAEmoji": "🍳",
+              "optionB": "Order takeout",
+              "optionBEmoji": "🥡"
+            },
+            {
+              "id": "getting_started_daily_life_q06",
+              "prompt": "Would you rather?",
+              "optionA": "Go out on a weekday evening",
+              "optionAEmoji": "🌆",
+              "optionB": "Stay in on a weekday evening",
+              "optionBEmoji": "🏠"
+            },
+            {
+              "id": "getting_started_daily_life_q07",
+              "prompt": "Would you rather?",
+              "optionA": "Do errands right away",
+              "optionAEmoji": "✅",
+              "optionB": "Put them off until later",
+              "optionBEmoji": "⏰"
+            },
+            {
+              "id": "getting_started_daily_life_q08",
+              "prompt": "Would you rather?",
+              "optionA": "Listen to music while driving",
+              "optionAEmoji": "🎵",
+              "optionB": "Sit in silence while driving",
+              "optionBEmoji": "🤫"
+            },
+            {
+              "id": "getting_started_daily_life_q09",
+              "prompt": "Would you rather?",
+              "optionA": "Plan your day ahead of time",
+              "optionAEmoji": "📝",
+              "optionB": "Figure it out as you go",
+              "optionBEmoji": "🌊"
+            },
+            {
+              "id": "getting_started_daily_life_q10",
+              "prompt": "Would you rather?",
+              "optionA": "Spend your free hour being productive",
+              "optionAEmoji": "📌",
+              "optionB": "Spend your free hour fully relaxing",
+              "optionBEmoji": "🛌"
+            }
+          ]
+        },
+        {
+          "id": "js_this_or_that",
+          "title": "This or That?",
+          "category": "thisOrThat",
+          "order": 3,
+          "questions": [
+            {
+              "id": "q1",
+              "prompt": "Morning drink",
+              "optionA": "Coffee",
+              "optionB": "Tea"
+            },
+            {
+              "id": "q2",
+              "prompt": "Vacation pace",
+              "optionA": "Plan every hour",
+              "optionB": "Go with the flow"
+            },
+            {
+              "id": "q3",
+              "prompt": "Sweet or savory",
+              "optionA": "Sweet",
+              "optionB": "Savory"
+            }
+          ]
+        },
+        {
+          "id": "js_love_in_the_little_things",
+          "title": "Love in the Little Things",
+          "category": "agreeOrDisagree",
+          "order": 3,
+          "questions": [
+            {
+              "id": "getting_started_love_in_the_little_things_q01",
+              "prompt": "Small everyday gestures mean a lot to me in a relationship."
+            },
+            {
+              "id": "getting_started_love_in_the_little_things_q02",
+              "prompt": "I feel especially loved when someone remembers little details about me."
+            },
+            {
+              "id": "getting_started_love_in_the_little_things_q03",
+              "prompt": "A thoughtful text during the day can completely change my mood."
+            },
+            {
+              "id": "getting_started_love_in_the_little_things_q04",
+              "prompt": "I notice and appreciate the small things my partner does for me."
+            },
+            {
+              "id": "getting_started_love_in_the_little_things_q05",
+              "prompt": "Quality time matters to me even if we are doing something ordinary."
+            },
+            {
+              "id": "getting_started_love_in_the_little_things_q06",
+              "prompt": "I think little moments together can feel just as meaningful as big plans."
+            },
+            {
+              "id": "getting_started_love_in_the_little_things_q07",
+              "prompt": "I feel close to someone when we have small routines together."
+            },
+            {
+              "id": "getting_started_love_in_the_little_things_q08",
+              "prompt": "I value consistency in affection more than grand romantic gestures."
+            },
+            {
+              "id": "getting_started_love_in_the_little_things_q09",
+              "prompt": "I find everyday kindness incredibly attractive."
+            },
+            {
+              "id": "getting_started_love_in_the_little_things_q10",
+              "prompt": "I feel loved when someone checks in on how I’m doing."
+            },
+            {
+              "id": "getting_started_love_in_the_little_things_q11",
+              "prompt": "The way someone treats me in ordinary moments says a lot about the relationship."
+            },
+            {
+              "id": "getting_started_love_in_the_little_things_q12",
+              "prompt": "Tiny acts of care can stay with me for a long time."
+            }
+          ]
+        },
+        {
+          "id": "js_weekend_energy",
+          "title": "Weekend Energy",
+          "category": "neverHaveIEver",
+          "order": 4,
+          "questions": [
+            {
+              "id": "getting_started_weekend_energy_q01",
+              "prompt": "Never have I ever canceled plans because I wanted a quiet weekend at home."
+            },
+            {
+              "id": "getting_started_weekend_energy_q02",
+              "prompt": "Never have I ever stayed in pajamas for most of a weekend day."
+            },
+            {
+              "id": "getting_started_weekend_energy_q03",
+              "prompt": "Never have I ever made a full weekend plan and then ignored it."
+            },
+            {
+              "id": "getting_started_weekend_energy_q04",
+              "prompt": "Never have I ever said yes to weekend plans even though I was already tired."
+            },
+            {
+              "id": "getting_started_weekend_energy_q05",
+              "prompt": "Never have I ever spent most of a weekend recharging without feeling guilty about it."
+            },
+            {
+              "id": "getting_started_weekend_energy_q06",
+              "prompt": "Never have I ever gone out for one quick thing and turned it into a full day out."
+            },
+            {
+              "id": "getting_started_weekend_energy_q07",
+              "prompt": "Never have I ever looked forward to weekend sleep more than weekend plans."
+            },
+            {
+              "id": "getting_started_weekend_energy_q08",
+              "prompt": "Never have I ever started cleaning or organizing just because I suddenly had the weekend energy for it."
+            },
+            {
+              "id": "getting_started_weekend_energy_q09",
+              "prompt": "Never have I ever spent a weekend day doing almost nothing and loved it."
+            },
+            {
+              "id": "getting_started_weekend_energy_q10",
+              "prompt": "Never have I ever been the one pushing everyone to actually do something on the weekend."
+            },
+            {
+              "id": "getting_started_weekend_energy_q11",
+              "prompt": "Never have I ever woken up early on a weekend just to make the day feel longer."
+            },
+            {
+              "id": "getting_started_weekend_energy_q12",
+              "prompt": "Never have I ever needed a weekend to recover from my weekend."
+            }
+          ]
+        },
+        {
+          "id": "js_opposite_attraction",
+          "title": "Opposite Attraction",
+          "category": "wouldYouRather",
+          "order": 5,
+          "questions": [
+            {
+              "id": "getting_started_opposite_attraction_q01",
+              "prompt": "Would you rather?",
+              "optionA": "Feel completely understood by your partner",
+              "optionAEmoji": "🧠",
+              "optionB": "Feel completely desired by your partner",
+              "optionBEmoji": "🔥"
+            },
+            {
+              "id": "getting_started_opposite_attraction_q02",
+              "prompt": "Would you rather?",
+              "optionA": "Have a calm and secure relationship",
+              "optionAEmoji": "🕊️",
+              "optionB": "Have an exciting and unpredictable relationship",
+              "optionBEmoji": "🎢"
+            },
+            {
+              "id": "getting_started_opposite_attraction_q03",
+              "prompt": "Would you rather?",
+              "optionA": "Talk through issues right away",
+              "optionAEmoji": "🗣️",
+              "optionB": "Take time to cool off before talking",
+              "optionBEmoji": "⏳"
+            },
+            {
+              "id": "getting_started_opposite_attraction_q04",
+              "prompt": "Would you rather?",
+              "optionA": "Have a partner who tells the hard truth",
+              "optionAEmoji": "💬",
+              "optionB": "Have a partner who protects your feelings when possible",
+              "optionBEmoji": "🤍"
+            },
+            {
+              "id": "getting_started_opposite_attraction_q05",
+              "prompt": "Would you rather?",
+              "optionA": "Show love mostly through physical affection",
+              "optionAEmoji": "💋",
+              "optionB": "Show love mostly through thoughtful actions",
+              "optionBEmoji": "🎁"
+            },
+            {
+              "id": "getting_started_opposite_attraction_q06",
+              "prompt": "Would you rather?",
+              "optionA": "Be with someone who pushes you to grow",
+              "optionAEmoji": "🚀",
+              "optionB": "Be with someone who makes you feel fully at ease",
+              "optionBEmoji": "🫶"
+            },
+            {
+              "id": "getting_started_opposite_attraction_q07",
+              "prompt": "Would you rather?",
+              "optionA": "Have one deep conversation every week",
+              "optionAEmoji": "🌌",
+              "optionB": "Have small loving moments every day",
+              "optionBEmoji": "☀️"
+            },
+            {
+              "id": "getting_started_opposite_attraction_q08",
+              "prompt": "Would you rather?",
+              "optionA": "Be with someone very spontaneous",
+              "optionAEmoji": "🎲",
+              "optionB": "Be with someone very dependable",
+              "optionBEmoji": "🧱"
+            },
+            {
+              "id": "getting_started_opposite_attraction_q09",
+              "prompt": "Would you rather?",
+              "optionA": "Have a partner who matches your energy",
+              "optionAEmoji": "⚡",
+              "optionB": "Have a partner who balances your energy",
+              "optionBEmoji": "🌓"
+            },
+            {
+              "id": "getting_started_opposite_attraction_q10",
+              "prompt": "Would you rather?",
+              "optionA": "Feel like best friends first",
+              "optionAEmoji": "😊",
+              "optionB": "Feel like soulmates first",
+              "optionBEmoji": "💞"
+            },
+            {
+              "id": "getting_started_opposite_attraction_q11",
+              "prompt": "Would you rather?",
+              "optionA": "Always know where you stand with your partner",
+              "optionAEmoji": "📍",
+              "optionB": "Feel like your partner is always trying to win you over",
+              "optionBEmoji": "🌹"
+            }
+          ]
+        },
+        {
+          "id": "js_couple_life",
+          "title": "Couple Life",
+          "category": "whosMoreLikelyTo",
+          "order": 6,
+          "questions": [
+            {
+              "id": "couple_life_q01",
+              "prompt": "suggest spending extra time together, even for a simple errand"
+            },
+            {
+              "id": "couple_life_q02",
+              "prompt": "notice when the other person seems off"
+            },
+            {
+              "id": "couple_life_q03",
+              "prompt": "want a cozy night in together"
+            },
+            {
+              "id": "couple_life_q04",
+              "prompt": "bring up plans for the weekend first"
+            },
+            {
+              "id": "couple_life_q05",
+              "prompt": "send a random text just to check in"
+            },
+            {
+              "id": "couple_life_q06",
+              "prompt": "remember a small detail the other person mentioned"
+            },
+            {
+              "id": "couple_life_q07",
+              "prompt": "turn an ordinary moment into a cute couple moment"
+            },
+            {
+              "id": "couple_life_q08",
+              "prompt": "want photos together to remember a moment"
+            },
+            {
+              "id": "couple_life_q09",
+              "prompt": "apologize first after a small disagreement"
+            },
+            {
+              "id": "couple_life_q10",
+              "prompt": "suggest trying something new together"
+            }
+          ]
+        },
+        {
+          "id": "js_moody_foodie",
+          "title": "Moody Foodie",
+          "category": "whosMoreLikelyTo",
+          "order": 7,
+          "questions": [
+            {
+              "id": "getting_started_moody_foodie_q01",
+              "prompt": "send food back at a restaurant"
+            },
+            {
+              "id": "getting_started_moody_foodie_q02",
+              "prompt": "get excited about trying a new restaurant"
+            },
+            {
+              "id": "getting_started_moody_foodie_q03",
+              "prompt": "order the most adventurous thing on the menu"
+            },
+            {
+              "id": "getting_started_moody_foodie_q04",
+              "prompt": "spend over $200 on a dinner for two"
+            },
+            {
+              "id": "getting_started_moody_foodie_q05",
+              "prompt": "choose the restaurant based on vibes alone"
+            },
+            {
+              "id": "getting_started_moody_foodie_q06",
+              "prompt": "look at the menu before even arriving"
+            },
+            {
+              "id": "getting_started_moody_foodie_q07",
+              "prompt": "say they’re not hungry and then eat half your food"
+            },
+            {
+              "id": "getting_started_moody_foodie_q08",
+              "prompt": "care more about dessert than the main course"
+            },
+            {
+              "id": "getting_started_moody_foodie_q09",
+              "prompt": "have a very specific food craving out of nowhere"
+            },
+            {
+              "id": "getting_started_moody_foodie_q10",
+              "prompt": "become emotionally attached to a favorite restaurant"
+            },
+            {
+              "id": "getting_started_moody_foodie_q11",
+              "prompt": "insist on getting a snack later even after dinner"
+            },
+            {
+              "id": "getting_started_moody_foodie_q12",
+              "prompt": "judge a place by the drinks, sides, or sauces instead of the main dish"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "get_to_know",
+      "title": "Get to Know Each Other",
+      "emoji": "💬",
+      "order": 2,
+      "quizzes": [
+        {
+          "id": "gtk_whos_more_likely",
+          "title": "Who's More Likely To?",
+          "category": "whosMoreLikelyTo",
+          "order": 1,
+          "questions": [
+            {
+              "id": "q1",
+              "prompt": "…forget where we parked"
+            },
+            {
+              "id": "q2",
+              "prompt": "…cry during a movie"
+            },
+            {
+              "id": "q3",
+              "prompt": "…send a midnight text"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

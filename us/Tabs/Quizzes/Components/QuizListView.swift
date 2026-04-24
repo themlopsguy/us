@@ -17,58 +17,135 @@ struct QuizListView: View {
     let statusFor: (Quiz) -> QuizStatus
     let onSelect: (Quiz) -> Void
 
+    /// Id of the currently press-down card, if any. Lifted here so the press
+    /// state can drive the shadow on just the card's background (not the
+    /// text/icon inside), using the same report-pressed-up pattern as the
+    /// AgreeOrDisagree question buttons.
+    @State private var pressedQuizId: String?
+
+    private let columns: [GridItem] = [
+        GridItem(.flexible(), spacing: 12),
+        GridItem(.flexible(), spacing: 12),
+    ]
+
     var body: some View {
-        VStack(spacing: 12) {
+        LazyVGrid(columns: columns, spacing: 12) {
             ForEach(quizzes) { quiz in
                 Button {
                     onSelect(quiz)
                 } label: {
-                    QuizCardView(quiz: quiz, status: statusFor(quiz))
+                    QuizCardView(
+                        quiz: quiz,
+                        status: statusFor(quiz),
+                        isPressed: pressedQuizId == quiz.id
+                    )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(
+                    QuizCardPressReportingButtonStyle { pressed in
+                        pressedQuizId = pressed
+                            ? quiz.id
+                            : (pressedQuizId == quiz.id ? nil : pressedQuizId)
+                    }
+                )
             }
         }
+    }
+}
+
+/// Reports press state up to the parent without otherwise styling the
+/// label. Matches the pattern used by AgreeOrDisagree / WouldYouRather
+/// question buttons. Fires a rigid haptic on press-down so the tactile
+/// tick lines up with the visual settle.
+private struct QuizCardPressReportingButtonStyle: ButtonStyle {
+    let onPressChanged: (Bool) -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed {
+                    let haptic = UIImpactFeedbackGenerator(style: .rigid)
+                    haptic.prepare()
+                    haptic.impactOccurred(intensity: 1.0)
+                }
+                onPressChanged(pressed)
+            }
     }
 }
 
 private struct QuizCardView: View {
     let quiz: Quiz
     let status: QuizStatus
+    let isPressed: Bool
 
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: categoryIcon)
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(Theme.Colors.primaryDark)
-                .frame(width: 44, height: 44)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Theme.Colors.light)
-                )
+        VStack(alignment: .leading, spacing: 10) {
+            HStack() {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(quiz.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.Colors.dark)
+                        .lineLimit(3)
+                        //.minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.leading)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(quiz.title)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
+                    Text(categoryLabel)
+                        .font(.caption)
+                        .foregroundStyle(Theme.Colors.dark.opacity(0.5))
+                        //.minimumScaleFactor(0.7)
+                        .lineLimit(2)
+                }
 
-                Text(categoryLabel)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                Group {
+                    if let asset = QuizIcon.assetName(for: quiz.title) {
+                        Image(asset)
+                            .resizable()
+                            .scaledToFit()
+                            .padding(6)
+                    } else {
+                        // Fallback for quiz titles without a custom icon yet.
+                        Image(systemName: categoryIcon)
+                            .font(.system(size: 28, weight: .semibold))
+                            .foregroundStyle(Theme.Colors.primaryDark)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 72)
+                .rotationEffect(.degrees(iconTilt))
             }
+            
+            Spacer(minLength: 25)
 
-            Spacer()
-
-            StatusPill(status: status)
         }
-        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        //.aspectRatio(5/4, contentMode: .fit)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(.background)
+                .fill(Theme.Colors.light)
+                .shadow(
+                    color: .black.opacity(isPressed ? 0.0 : 0.25),
+                    radius: 0,
+                    y: isPressed ? 0 : 3
+                )
         )
+        .overlay(alignment: .bottomTrailing) {
+            StatusPill(status: status)
+                .padding(12)
+        }
         .overlay(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(.quaternary, lineWidth: 1)
         )
+        .offset(y: isPressed ? 3 : 0)
+        .animation(.easeOut(duration: 0.12), value: isPressed)
+    }
+
+    /// Stable pseudo-random tilt derived from the quiz id so the same card
+    /// always tilts the same way (no re-randomizing on re-render), but the
+    /// direction feels arbitrary across the grid.
+    private var iconTilt: Double {
+        let hash = quiz.id.unicodeScalars.reduce(0) { $0 &+ Int($1.value) }
+        return hash.isMultiple(of: 2) ? -8 : 8
     }
 
     private var categoryIcon: String {
@@ -78,6 +155,8 @@ private struct QuizCardView: View {
         case .whosMoreLikelyTo: return "person.2"
         case .agreeOrDisagree: return "hand.thumbsup"
         case .neverHaveIEver: return "hand.raised"
+        case .deepTalks: return "bubble.left.and.bubble.right"
+        case .photoAnswer: return "camera"
         }
     }
 
@@ -88,7 +167,29 @@ private struct QuizCardView: View {
         case .whosMoreLikelyTo: return "Who's More Likely To"
         case .agreeOrDisagree: return "Agree or Disagree"
         case .neverHaveIEver: return "Never Have I Ever"
+        case .deepTalks: return "Deep Talks"
+        case .photoAnswer: return "Photo Answer"
         }
+    }
+}
+
+/// Maps quiz titles to asset-catalog icon names in `quiz-icons/`.
+/// Titles without an entry fall back to the category SF Symbol.
+enum QuizIcon {
+    private static let byTitle: [String: String] = [
+        "Daily Life": "house",
+        "Perfect Getaway": "palm-tree",
+        "Love in the Little Things": "little-heart",
+        "Weekend Energy": "cool-sun",
+        "Opposite Attraction": "magnets",
+        "Couple Life": "couple-hands",
+        "Moody Foodie": "moody-chef",
+        "Icebreakers": "broken-ice",
+        
+    ]
+
+    static func assetName(for title: String) -> String? {
+        byTitle[title]
     }
 }
 
@@ -96,30 +197,33 @@ private struct StatusPill: View {
     let status: QuizStatus
 
     var body: some View {
-        Text(label)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(foreground)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(
-                Capsule().fill(background)
-            )
+        HStack(spacing: 4) {
+            Text(label)
+            if status == .completed {
+                Image(systemName: "chevron.right")
+            }
+        }
+        .modifier(Theme.Typography.TinyCaptionStyle())
+        .foregroundStyle(foreground)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(
+            Capsule().fill(background)
+        )
     }
 
     private var label: String {
         switch status {
         case .unanswered: return "New"
-        case .inProgress: return "In Progress"
         case .waitingOnPartner: return "Waiting"
         case .partnerWaitingOnYou: return "Your Turn"
-        case .completed: return "Done"
+        case .completed: return "Results"
         }
     }
 
     private var foreground: Color {
         switch status {
         case .unanswered: return .secondary
-        case .inProgress: return Theme.Colors.primaryDark
         case .waitingOnPartner: return Theme.Colors.primaryDark
         case .partnerWaitingOnYou: return .white
         case .completed: return .white
@@ -129,10 +233,52 @@ private struct StatusPill: View {
     private var background: Color {
         switch status {
         case .unanswered: return Color.gray.opacity(0.15)
-        case .inProgress: return Theme.Colors.tertiary.opacity(0.6)
         case .waitingOnPartner: return Theme.Colors.tertiary.opacity(0.6)
         case .partnerWaitingOnYou: return Theme.Colors.primary
         case .completed: return Theme.Colors.dark
         }
     }
 }
+
+#if DEBUG
+#Preview {
+    let quizzes: [Quiz] = [
+        Quiz(id: "p1", title: "Daily Life",
+             category: .wouldYouRather, order: 1, questions: []),
+        Quiz(id: "p2", title: "Perfect Getaway",
+             category: .thisOrThat, order: 2, questions: []),
+        Quiz(id: "p3", title: "Love in the Little Things",
+             category: .whosMoreLikelyTo, order: 3, questions: []),
+        Quiz(id: "p4", title: "Weekend Energy",
+             category: .agreeOrDisagree, order: 4, questions: []),
+        Quiz(id: "p5", title: "Opposite Attraction",
+             category: .neverHaveIEver, order: 5, questions: []),
+        Quiz(id: "p6", title: "Couple Life",
+             category: .deepTalks, order: 6, questions: []),
+        Quiz(id: "p7", title: "Moody Foodie",
+             category: .photoAnswer, order: 7, questions: []),
+        Quiz(id: "p8", title: "Icebreakers",
+             category: .wouldYouRather, order: 7, questions: []),
+    ]
+
+    // One quiz per status so every pill state renders.
+    let statuses: [String: QuizStatus] = [
+        "p1": .unanswered,
+        "p2": .unanswered,
+        "p3": .waitingOnPartner,
+        "p4": .partnerWaitingOnYou,
+        "p5": .completed,
+        "p6": .unanswered,
+        "p7": .waitingOnPartner,
+    ]
+
+    return ScrollView {
+        QuizListView(
+            quizzes: quizzes,
+            statusFor: { statuses[$0.id] ?? .unanswered },
+            onSelect: { _ in }
+        )
+        .padding()
+    }
+}
+#endif

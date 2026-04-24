@@ -637,6 +637,10 @@ extension Theme.Typography {
         .custom("Arima-Bold", size: size(12, tier: tier))
     }
     
+    static func giantHeadline(for tier: Theme.DeviceTier) -> Font {
+        .system(size: size(32, tier: tier), weight: .semibold)
+    }
+    
     static func largeHeadline(for tier: Theme.DeviceTier) -> Font {
         .system(size: size(22, tier: tier), weight: .semibold)
     }
@@ -702,6 +706,13 @@ extension Theme.Typography {
         @Environment(\.themeDeviceTier) private var tier
         func body(content: Content) -> some View {
             content.font(Theme.Typography.headline(for: tier))
+        }
+    }
+    
+    struct GiantHeadlineStyle: ViewModifier {
+        @Environment(\.themeDeviceTier) private var tier
+        func body(content: Content) -> some View {
+            content.font(Theme.Typography.giantHeadline(for: tier))
         }
     }
     

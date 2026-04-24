@@ -7,20 +7,25 @@
 
 import Foundation
 import FirebaseFirestore
+import ImageIO
+import UIKit
 
 final class QuizAnswersRepository {
 
     static let shared = QuizAnswersRepository(
         authProvider: FirebaseAuthProvider(),
-        client: FirestoreClient()
+        client: FirestoreClient(),
+        storage: StorageClient.shared
     )
 
     private let authProvider: AuthProviding
     private let client: FirestoreClient
+    private let storage: StorageClient
 
-    init(authProvider: AuthProviding, client: FirestoreClient) {
+    init(authProvider: AuthProviding, client: FirestoreClient, storage: StorageClient) {
         self.authProvider = authProvider
         self.client = client
+        self.storage = storage
     }
 
     private func requireUID() throws -> String {
@@ -109,5 +114,97 @@ final class QuizAnswersRepository {
         _ = try requireUID()
         let ref = FirestorePaths.quizAnswersDoc(coupleId: coupleId, quizId: quizId, db: client.db)
         try await ref.delete()
+    }
+
+    /// Deletes the current user's submission sub-map, leaving the partner's
+    /// submission (if any) intact. Used when the viewer exits a quiz mid-flow.
+    func deleteMySubmission(coupleId: String, quizId: String) async throws {
+        let uid = try requireUID()
+        let ref = FirestorePaths.quizAnswersDoc(coupleId: coupleId, quizId: quizId, db: client.db)
+
+        let snap = try await ref.getDocument()
+        guard snap.exists else { return }
+
+        let data = snap.data() ?? [:]
+        let otherSubs = (data["submissions"] as? [String: Any])?.filter { $0.key != uid } ?? [:]
+
+        if otherSubs.isEmpty {
+            try await ref.delete()
+        } else {
+            try await ref.updateData([
+                "submissions.\(uid)": FieldValue.delete()
+            ])
+        }
+    }
+
+    // MARK: - DeepTalks answer photos
+
+    private let answerPhotoMaxPixel: Int = 1024
+    private let answerPhotoJPEGQuality: CGFloat = 0.8
+
+    /// Resizes the supplied image data and uploads it to a deterministic path
+    /// (one photo per user per question — replacing overwrites). Returns the
+    /// Storage path of the uploaded photo.
+    func uploadAnswerPhoto(
+        coupleId: String,
+        quizId: String,
+        questionId: String,
+        imageData: Data
+    ) async throws -> String {
+        let uid = try requireUID()
+        let resized = try resizedJPEG(from: imageData)
+        let path = "couples/\(coupleId)/quizPhotos/\(quizId)/\(uid)/\(questionId).jpg"
+        try await storage.upload(data: resized, toPath: path, contentType: "image/jpeg")
+        return path
+    }
+
+    /// Deletes a previously uploaded answer photo. Silently ignores missing files.
+    func deleteAnswerPhoto(path: String) async throws {
+        do {
+            try await storage.delete(atPath: path)
+        } catch {
+            // If the file doesn't exist, nothing to do — swallow.
+        }
+    }
+
+    /// Resolves a download URL for a stored answer photo.
+    func answerPhotoURL(path: String) async throws -> URL {
+        try await storage.downloadURL(forPath: path)
+    }
+
+    private func resizedJPEG(from imageData: Data) throws -> Data {
+        guard let source = CGImageSourceCreateWithData(imageData as CFData, nil) else {
+            throw NSError(
+                domain: "QuizAnswersRepository",
+                code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "Failed to read image data"]
+            )
+        }
+
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: answerPhotoMaxPixel
+        ]
+
+        guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            throw NSError(
+                domain: "QuizAnswersRepository",
+                code: -2,
+                userInfo: [NSLocalizedDescriptionKey: "Failed to resize image"]
+            )
+        }
+
+        let uiImage = UIImage(cgImage: cg)
+        let opaque = uiImage.renderedOpaqueIfHasAlpha()
+        guard let jpeg = opaque.jpegData(compressionQuality: answerPhotoJPEGQuality) else {
+            throw NSError(
+                domain: "QuizAnswersRepository",
+                code: -3,
+                userInfo: [NSLocalizedDescriptionKey: "Failed to encode JPEG"]
+            )
+        }
+        return jpeg
     }
 }

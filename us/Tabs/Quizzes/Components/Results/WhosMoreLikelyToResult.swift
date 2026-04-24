@@ -10,6 +10,7 @@ import SwiftUI
 /// Result view for a "Who's More Likely To" question. Always shows four
 /// option rows: Partner A, Partner B, Both, and Neither.
 struct WhosMoreLikelyToResult: View {
+    let questionNumber: Int
     let question: QuizQuestion
     let yourName: String
     let partnerName: String
@@ -28,14 +29,10 @@ struct WhosMoreLikelyToResult: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("Who's more likely to \(question.prompt)?")
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-                Spacer()
-                if let match = answersMatch {
-                    Image(systemName: match ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .foregroundStyle(match ? Theme.Colors.primary : Theme.Colors.secondary)
-                }
+                Text("\(questionNumber). \(question.prompt)")
+                    .modifier(Theme.Typography.CaptionStyle())
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Theme.Colors.dark)
             }
 
             VStack(spacing: 8) {
@@ -48,7 +45,12 @@ struct WhosMoreLikelyToResult: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.background)
+                .fill(Theme.Colors.light)
+                .shadow(
+                    color: .black.opacity(0.25),
+                    radius: 0,
+                    y: 3
+                )
         )
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -64,8 +66,8 @@ struct WhosMoreLikelyToResult: View {
 
         HStack(spacing: 10) {
             Text(title)
-                .font(.subheadline.weight(isPicked ? .semibold : .regular))
-                .foregroundStyle(isPicked ? .primary : .secondary)
+                .modifier(Theme.Typography.TinyTitleStyle())
+                .foregroundStyle(Theme.Colors.dark)
 
             Spacer()
 
@@ -82,7 +84,7 @@ struct WhosMoreLikelyToResult: View {
         .padding(.vertical, 10)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(isPicked ? Theme.Colors.light : Color.clear)
+                .fill(isPicked ? Theme.Colors.tertiary.opacity(0.5) : Color.clear)
         )
     }
 }
@@ -93,10 +95,67 @@ private struct NamePill: View {
 
     var body: some View {
         Text(text)
-            .font(.caption.weight(.semibold))
+            .modifier(Theme.Typography.SmallCaptionStyle())
+            .fontWeight(.semibold)
             .foregroundStyle(.white)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .background(Capsule().fill(color))
     }
+}
+
+#Preview("Match — both pick You") {
+    WhosMoreLikelyToResult(
+        questionNumber: 1,
+        question: QuizQuestion(id: "wml_q1", prompt: "leave dishes in the sink overnight"),
+        yourName: "Grant",
+        partnerName: "Alex",
+        yourUID: "preview-user",
+        partnerUID: "preview-partner",
+        yourAnswer: "preview-user",
+        partnerAnswer: "preview-user"
+    )
+    .padding()
+}
+
+#Preview("Mismatch") {
+    WhosMoreLikelyToResult(
+        questionNumber: 1,
+        question: QuizQuestion(id: "wml_q2", prompt: "fall asleep during a movie"),
+        yourName: "Grant",
+        partnerName: "Alex",
+        yourUID: "preview-user",
+        partnerUID: "preview-partner",
+        yourAnswer: "preview-user",
+        partnerAnswer: "preview-partner"
+    )
+    .padding()
+}
+
+#Preview("Both / Neither") {
+    WhosMoreLikelyToResult(
+        questionNumber: 1,
+        question: QuizQuestion(id: "wml_q3", prompt: "send a long voice note instead of texting"),
+        yourName: "Grant",
+        partnerName: "Alex",
+        yourUID: "preview-user",
+        partnerUID: "preview-partner",
+        yourAnswer: "both",
+        partnerAnswer: "neither"
+    )
+    .padding()
+}
+
+#Preview("Waiting on partner") {
+    WhosMoreLikelyToResult(
+        questionNumber: 1,
+        question: QuizQuestion(id: "wml_q4", prompt: "plan a surprise weekend getaway"),
+        yourName: "Grant",
+        partnerName: "Alex",
+        yourUID: "preview-user",
+        partnerUID: "preview-partner",
+        yourAnswer: "preview-partner",
+        partnerAnswer: nil
+    )
+    .padding()
 }

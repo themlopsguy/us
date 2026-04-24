@@ -46,3 +46,18 @@ struct QuizHomeView: View {
         }
     }
 }
+
+#if DEBUG
+#Preview {
+    let session = SessionStore.preview(userID: "preview-user")
+    let couple = CoupleStore.previewWithCouple()
+    let answers = QuizAnswersStore(sessionStore: session, coupleStore: couple)
+
+    return NavigationStack {
+        QuizHomeView()
+            .environmentObject(session)
+            .environmentObject(couple)
+            .environmentObject(answers)
+    }
+}
+#endif

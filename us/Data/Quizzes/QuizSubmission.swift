@@ -55,6 +55,5 @@ enum QuizStatus: Hashable {
     case unanswered
     case waitingOnPartner       // viewer completed, partner hasn't
     case partnerWaitingOnYou    // partner completed, viewer hasn't
-    case inProgress             // viewer started but not completed, partner hasn't completed
     case completed              // both completed
 }

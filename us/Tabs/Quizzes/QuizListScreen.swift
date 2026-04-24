@@ -34,6 +34,7 @@ struct QuizListScreen: View {
             .padding()
         }
         .navigationTitle(topic.title)
+        .scrollIndicators(.hidden)
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $openedQuiz) { quiz in
             QuizHost(
@@ -58,3 +59,26 @@ struct QuizListScreen: View {
         }
     }
 }
+
+#if DEBUG
+#Preview {
+    let topic = QuizCatalog.shared.topics.first ?? QuizTopic(
+        id: "preview-topic",
+        title: "Sample Topic",
+        emoji: "💬",
+        order: 1,
+        quizzes: []
+    )
+
+    let session = SessionStore.preview(userID: "preview-user")
+    let couple = CoupleStore.previewWithCouple()
+    let answers = QuizAnswersStore(sessionStore: session, coupleStore: couple)
+
+    return NavigationStack {
+        QuizListScreen(topic: topic)
+            .environmentObject(session)
+            .environmentObject(couple)
+            .environmentObject(answers)
+    }
+}
+#endif

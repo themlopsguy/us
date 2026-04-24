@@ -20,52 +20,148 @@ struct WhosMoreLikelyToQuestion: View {
     let partnerBUID: String
     @Binding var selection: String?
 
+    @State private var pressedValue: String? = nil
+    @State private var animatingValue: String? = nil
+
+    private let partnerButtonHeight: CGFloat = 120
+    private let partnerButtonVerticalPadding: CGFloat = 14
+    private let secondaryButtonHeight: CGFloat = 40
+    private let secondaryButtonVerticalPadding: CGFloat = 10
+
     var body: some View {
-        VStack(spacing: 18) {
-            Text("Who's more likely to \(question.prompt)?")
-                .font(.title3.weight(.semibold))
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 8)
-
-            let columns = [GridItem(.flexible(), spacing: 12),
-                           GridItem(.flexible(), spacing: 12)]
-
-            LazyVGrid(columns: columns, spacing: 12) {
-                gridButton(title: partnerAName, value: partnerAUID)
-                gridButton(title: partnerBName, value: partnerBUID)
-                gridButton(title: "Both", value: "both")
-                gridButton(title: "Neither", value: "neither")
+        Spacer()
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                gridButton(
+                    title: partnerAName,
+                    value: partnerAUID,
+                    minHeight: partnerButtonHeight,
+                    verticalPadding: partnerButtonVerticalPadding
+                )
+                gridButton(
+                    title: partnerBName,
+                    value: partnerBUID,
+                    minHeight: partnerButtonHeight,
+                    verticalPadding: partnerButtonVerticalPadding
+                )
             }
+
+            gridButton(
+                title: "Both",
+                value: "both",
+                minHeight: secondaryButtonHeight,
+                verticalPadding: secondaryButtonVerticalPadding
+            )
+            gridButton(
+                title: "Neither",
+                value: "neither",
+                minHeight: secondaryButtonHeight,
+                verticalPadding: secondaryButtonVerticalPadding
+            )
         }
     }
 
-    private func gridButton(title: String, value: String) -> some View {
+    private func gridButton(
+        title: String,
+        value: String,
+        minHeight: CGFloat,
+        verticalPadding: CGFloat
+    ) -> some View {
         let isSelected = selection == value
+        let isVisuallyPressed = pressedValue == value || animatingValue == value
 
         return Button {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
-                selection = value
-            }
+            playTapAnimationAndSelect(value: value)
         } label: {
             Text(title)
-                .font(.headline)
-                .foregroundStyle(isSelected ? .white : .primary)
+                .modifier(Theme.Typography.HeadlineStyle())
+                .foregroundStyle(Theme.Colors.dark)
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: 80)
-                .padding(.vertical, 14)
+                .frame(minHeight: minHeight)
+                .padding(.vertical, verticalPadding)
                 .padding(.horizontal, 10)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(isSelected ? Theme.Colors.primary : Color(.systemBackground))
+                        .fill(Theme.Colors.light)
+                        .shadow(
+                            color: .black.opacity(isVisuallyPressed ? 0.0 : 0.25),
+                            radius: 0,
+                            y: isVisuallyPressed ? 0 : 5
+                        )
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .stroke(
                             isSelected ? Theme.Colors.primaryDark : Color.black.opacity(0.1),
-                            lineWidth: isSelected ? 2 : 1
+                            lineWidth: isSelected ? 4 : 0
                         )
                 )
+                .offset(y: isVisuallyPressed ? 5 : 0)
+                .animation(.easeOut(duration: 0.12), value: isVisuallyPressed)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(
+            WhosMoreLikelyToPressReportingButtonStyle { pressed in
+                pressedValue = pressed ? value : (pressedValue == value ? nil : pressedValue)
+            }
+        )
     }
+
+    private func playTapAnimationAndSelect(value: String) {
+        let haptic = UIImpactFeedbackGenerator(style: .rigid)
+        haptic.prepare()
+        haptic.impactOccurred(intensity: 1.0)
+
+        animatingValue = value
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
+            selection = value
+        }
+
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(110))
+            if animatingValue == value { animatingValue = nil }
+        }
+    }
+}
+
+private struct WhosMoreLikelyToPressReportingButtonStyle: ButtonStyle {
+    let onPressChanged: (Bool) -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .onChange(of: configuration.isPressed) { _, newValue in
+                onPressChanged(newValue)
+            }
+    }
+}
+
+#Preview("Unanswered") {
+    @Previewable @State var selection: String? = nil
+    return WhosMoreLikelyToQuestion(
+        question: QuizQuestion(
+            id: "preview_q",
+            prompt: "leave dishes in the sink overnight"
+        ),
+        partnerAName: "Alex",
+        partnerBName: "Sam",
+        partnerAUID: "uid_alex",
+        partnerBUID: "uid_sam",
+        selection: $selection
+    )
+    .padding()
+}
+
+#Preview("Both selected") {
+    @Previewable @State var selection: String? = "both"
+    return WhosMoreLikelyToQuestion(
+        question: QuizQuestion(
+            id: "preview_q",
+            prompt: "fall asleep during a movie"
+        ),
+        partnerAName: "Alex",
+        partnerBName: "Sam",
+        partnerAUID: "uid_alex",
+        partnerBUID: "uid_sam",
+        selection: $selection
+    )
+    .padding()
 }

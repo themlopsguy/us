@@ -22,9 +22,10 @@ enum Theme {
 
         /// Brand: 3C3744
         static let tertiary = Color(hex: 0xF7D4FA)
+        static let tertiaryDark = Color(hex: 0xF6ABFC)
         
         static let light = Color(hex: 0xF7F3FF)
-        static let dark = Color(hex: 0x606D6C)
+        static let dark = Color(hex: 0x59457F)
         
         static let error = Color(hex: 0xFF4848)
 

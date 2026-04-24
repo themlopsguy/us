@@ -73,8 +73,30 @@ final class QuizAnswersStore: ObservableObject {
         if iDone && partnerDone { return .completed }
         if iDone && !partnerDone { return .waitingOnPartner }
         if !iDone && partnerDone { return .partnerWaitingOnYou }
-        if me != nil { return .inProgress }
         return .unanswered
+    }
+
+    /// Deletes the viewer's in-progress submission for a quiz (both locally
+    /// and in Firestore). Leaves the partner's submission untouched.
+    func deleteMySubmission(quizId: String) async {
+        guard let coupleId = normalizedCoupleId else { return }
+        guard let uid = sessionStore.userID else { return }
+
+        // Optimistic local removal.
+        if var doc = answersByQuizId[quizId] {
+            doc.submissions.removeValue(forKey: uid)
+            if doc.submissions.isEmpty {
+                answersByQuizId.removeValue(forKey: quizId)
+            } else {
+                answersByQuizId[quizId] = doc
+            }
+        }
+
+        do {
+            try await repo.deleteMySubmission(coupleId: coupleId, quizId: quizId)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     // MARK: - Actions
@@ -165,6 +187,47 @@ final class QuizAnswersStore: ObservableObject {
         errorMessage = nil
     }
 
+    // MARK: - DeepTalks photo helpers
+
+    /// Uploads a photo attached to a deepTalks answer and returns the Storage
+    /// path. Returns nil on failure (error surfaced via `errorMessage`).
+    func uploadAnswerPhoto(quizId: String, questionId: String, imageData: Data) async -> String? {
+        guard let coupleId = normalizedCoupleId else {
+            errorMessage = "No couple loaded yet — can't upload photo."
+            return nil
+        }
+        do {
+            return try await repo.uploadAnswerPhoto(
+                coupleId: coupleId,
+                quizId: quizId,
+                questionId: questionId,
+                imageData: imageData
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+            return nil
+        }
+    }
+
+    /// Deletes a previously uploaded answer photo by Storage path.
+    func deleteAnswerPhoto(path: String) async {
+        do {
+            try await repo.deleteAnswerPhoto(path: path)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Resolves a download URL for a stored answer photo.
+    func answerPhotoURL(path: String) async -> URL? {
+        do {
+            return try await repo.answerPhotoURL(path: path)
+        } catch {
+            errorMessage = error.localizedDescription
+            return nil
+        }
+    }
+
     // MARK: - Binding
 
     private func bind() {
@@ -215,3 +278,44 @@ final class QuizAnswersStore: ObservableObject {
         lastLoadedCoupleId = nil
     }
 }
+
+#if DEBUG
+extension QuizAnswersStore {
+    /// Preview-only store seeded with a single quiz's submissions for both
+    /// partners. Bypasses Firestore entirely. Pair with
+    /// `SessionStore.preview(userID: "preview-user")` and
+    /// `CoupleStore.previewWithCouple()` so `mySubmission` /
+    /// `partnerSubmission` resolve correctly.
+    static func preview(
+        sessionStore: SessionStore,
+        coupleStore: CoupleStore,
+        quizId: String,
+        myAnswers: [String: String],
+        partnerAnswers: [String: String]?,
+        myCompleted: Bool = true,
+        partnerCompleted: Bool = true
+    ) -> QuizAnswersStore {
+        let store = QuizAnswersStore(sessionStore: sessionStore, coupleStore: coupleStore)
+
+        var submissions: [String: QuizSubmission] = [
+            "preview-user": QuizSubmission(
+                answers: myAnswers,
+                startedAt: Date(),
+                completedAt: myCompleted ? Date() : nil
+            )
+        ]
+        if let partnerAnswers {
+            submissions["preview-partner"] = QuizSubmission(
+                answers: partnerAnswers,
+                startedAt: Date(),
+                completedAt: partnerCompleted ? Date() : nil
+            )
+        }
+
+        store.answersByQuizId = [
+            quizId: QuizAnswersDoc(id: quizId, quizId: quizId, submissions: submissions)
+        ]
+        return store
+    }
+}
+#endif

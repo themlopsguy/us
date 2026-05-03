@@ -106,7 +106,7 @@ struct WouldYouRatherQuestion: View {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .stroke(
                         isSelected ? Theme.Colors.primaryDark : Color.black.opacity(0.1),
-                        lineWidth: isSelected ? 4 : 0
+                        lineWidth: isSelected ? 4 : 1
                     )
             )
             .offset(y: isVisuallyPressed ? 5 : 0)

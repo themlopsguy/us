@@ -87,6 +87,22 @@ enum FirestorePaths {
     static func quizAnswersDoc(coupleId: String, quizId: String, db: Firestore) -> DocumentReference {
         quizAnswersCollection(coupleId: coupleId, db: db).document(quizId)
     }
+
+    // MARK: - Couple quiz chats
+    static let quizChats = "quizChats"
+    static let quizChatMessages = "messages"
+
+    static func quizChatDoc(coupleId: String, quizId: String, db: Firestore) -> DocumentReference {
+        coupleDoc(coupleId: coupleId, db: db).collection(quizChats).document(quizId)
+    }
+
+    static func quizChatMessagesCollection(coupleId: String, quizId: String, db: Firestore) -> CollectionReference {
+        quizChatDoc(coupleId: coupleId, quizId: quizId, db: db).collection(quizChatMessages)
+    }
+
+    static func quizChatMessageDoc(coupleId: String, quizId: String, messageId: String, db: Firestore) -> DocumentReference {
+        quizChatMessagesCollection(coupleId: coupleId, quizId: quizId, db: db).document(messageId)
+    }
     
     // MARK: - Photos collection
     static func photosCollection(coupleId: String, db: Firestore) -> CollectionReference {

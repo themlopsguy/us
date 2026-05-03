@@ -13,6 +13,11 @@ import SwiftUI
 /// submission complete and pushes `QuizResultsView`.
 struct QuizPlayerView: View {
     let quiz: Quiz
+    /// When true, the viewer is retaking an already-completed quiz. Per-
+    /// question writes are held locally and only flushed on finish, so the
+    /// previously-saved answers stay intact (and visible in results) until
+    /// the retake completes.
+    var isDraft: Bool = false
     /// Called once the viewer taps "Finish" and their submission is marked
     /// complete. The host uses this to swap in the results view in place of
     /// the player (so Back from results goes to the quiz list, not Q(n)).
@@ -61,11 +66,13 @@ struct QuizPlayerView: View {
                 guard let q = currentQuestion, let v = newValue else { return }
                 answers[q.id] = v
                 Task {
-                    await quizAnswersStore.writeAnswer(
-                        quizId: quiz.id,
-                        questionId: q.id,
-                        value: v
-                    )
+                    if !isDraft {
+                        await quizAnswersStore.writeAnswer(
+                            quizId: quiz.id,
+                            questionId: q.id,
+                            value: v
+                        )
+                    }
                     // Short beat so the user sees their selection highlight
                     // before the view transitions to the next question.
                     try? await Task.sleep(for: .milliseconds(280))
@@ -102,6 +109,9 @@ struct QuizPlayerView: View {
                         withAnimation(.easeInOut(duration: 0.2)) {
                             currentIndex -= 1
                         }
+                    } else if isDraft {
+                        // Draft retake: bail without touching saved answers.
+                        dismiss()
                     } else {
                         showExitAlert = true
                     }
@@ -259,6 +269,9 @@ struct QuizPlayerView: View {
     // MARK: - Actions
 
     private func seedExistingAnswers() {
+        // Draft retake — start fresh; previously saved answers stay intact
+        // in the store until the retake is finished.
+        if isDraft { return }
         if let existing = quizAnswersStore.mySubmission(quizId: quiz.id) {
             answers = existing.answers
             // Jump to the first unanswered question so the user can resume.
@@ -272,7 +285,11 @@ struct QuizPlayerView: View {
 
     private func advance() async {
         if isLastQuestion {
-            await quizAnswersStore.markCompleted(quizId: quiz.id)
+            if isDraft {
+                await quizAnswersStore.submitDraft(quizId: quiz.id, answers: answers)
+            } else {
+                await quizAnswersStore.markCompleted(quizId: quiz.id)
+            }
             onFinish()
         } else {
             withAnimation(.easeInOut(duration: 0.2)) {

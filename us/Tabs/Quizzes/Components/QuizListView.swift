@@ -79,19 +79,17 @@ private struct QuizCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack() {
+            HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(quiz.title)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.Colors.dark)
                         .lineLimit(3)
-                        //.minimumScaleFactor(0.7)
                         .multilineTextAlignment(.leading)
 
                     Text(categoryLabel)
                         .font(.caption)
                         .foregroundStyle(Theme.Colors.dark.opacity(0.5))
-                        //.minimumScaleFactor(0.7)
                         .lineLimit(2)
                 }
 
@@ -109,19 +107,18 @@ private struct QuizCardView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .frame(height: 72)
+                .frame(height: status == .unanswered ? 88 : 72)
                 .rotationEffect(.degrees(iconTilt))
             }
-            
-            Spacer(minLength: 25)
+
+            Spacer(minLength: 10)
 
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        //.aspectRatio(5/4, contentMode: .fit)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Theme.Colors.light)
+                .fill(cardBackgroundColor)
                 .shadow(
                     color: .black.opacity(isPressed ? 0.0 : 0.25),
                     radius: 0,
@@ -129,8 +126,10 @@ private struct QuizCardView: View {
                 )
         )
         .overlay(alignment: .bottomTrailing) {
-            StatusPill(status: status)
-                .padding(12)
+            if status != .unanswered {
+                StatusPill(status: status)
+                    .padding(12)
+            }
         }
         .overlay(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -146,6 +145,29 @@ private struct QuizCardView: View {
     private var iconTilt: Double {
         let hash = quiz.id.unicodeScalars.reduce(0) { $0 &+ Int($1.value) }
         return hash.isMultiple(of: 2) ? -8 : 8
+    }
+
+    /// Stable pseudo-random pastel background derived from the quiz id so the
+    /// same card always renders the same tint across launches.
+    private var cardBackgroundColor: Color {
+        let palette: [Color] = [
+            Color(hex: 0xFFE4E4),
+            Color(hex: 0xFFECE4),
+            Color(hex: 0xFFFAE4),
+            Color(hex: 0xFBFFE4),
+            Color(hex: 0xECFFE4),
+            Color(hex: 0xE4FFE6),
+            Color(hex: 0xE4FFF0),
+            Color(hex: 0xE4FFFB),
+            Color(hex: 0xE4F5FF),
+            Color(hex: 0xE4E9FF),
+            Color(hex: 0xE8E4FF),
+            Color(hex: 0xF5E4FF),
+            Color(hex: 0xFFE4FC),
+            Color(hex: 0xFFE4EE)
+        ]
+        let hash = quiz.id.unicodeScalars.reduce(0) { $0 &+ Int($1.value) }
+        return palette[abs(hash) % palette.count]
     }
 
     private var categoryIcon: String {
@@ -185,6 +207,7 @@ enum QuizIcon {
         "Couple Life": "couple-hands",
         "Moody Foodie": "moody-chef",
         "Icebreakers": "broken-ice",
+        "Getting Intimate": "lips"
         
     ]
 

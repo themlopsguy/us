@@ -12,8 +12,20 @@ import SwiftUI
 /// shown in place of their picks (the viewer's own picks remain visible).
 struct QuizResultsView: View {
     let quiz: Quiz
+    /// Tapped on the "Redo Quiz" button after the viewer confirms. The host
+    /// uses this to swap the results view back out for a draft player.
+    var onRedo: () -> Void = { }
 
     @Environment(\.dismiss) private var dismiss
+
+    @State private var showRedoAlert: Bool = false
+    @State private var selectedTab: Tab = .results
+
+    enum Tab: String, CaseIterable, Identifiable, Hashable {
+        case results = "Results"
+        case chat = "Chat"
+        var id: String { rawValue }
+    }
 
     @EnvironmentObject private var quizAnswersStore: QuizAnswersStore
     @EnvironmentObject private var sessionStore: SessionStore
@@ -66,28 +78,20 @@ struct QuizResultsView: View {
                     .padding(.bottom, 12)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        if showsSimilarityGauge {
-                            SimilarityGauge(score: similarityScore, lineWidth: 19)
-                                .frame(maxWidth: .infinity, alignment: .center)
-                        }
+                tabBar
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
 
-                        if !partnerHasCompleted {
-                            waitingBanner
-                        }
+                TabView(selection: $selectedTab) {
+                    resultsPane
+                        .tag(Tab.results)
 
-                        ForEach(Array(quiz.questions.enumerated()), id: \.element.id) { index, question in
-                            resultRow(for: question, number: index + 1)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
+                    chatPane
+                        .tag(Tab.chat)
                 }
-                // Disable horizontal rubber-band overscroll. `.basedOnSize`
-                // only bounces along an axis when content actually overflows
-                // it — so vertical bounce stays, horizontal stops.
-                .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .ignoresSafeArea(.container, edges: .bottom)
+                .animation(.easeInOut(duration: 0.2), value: selectedTab)
             }
         }
         .navigationBarBackButtonHidden(true)
@@ -95,9 +99,152 @@ struct QuizResultsView: View {
         .task {
             await loadNames()
         }
+        .onChange(of: selectedTab) { _, newTab in
+            if newTab == .results {
+                // Auto-dismiss the chat keyboard when leaving the chat tab.
+                UIApplication.shared.sendAction(
+                    #selector(UIResponder.resignFirstResponder),
+                    to: nil, from: nil, for: nil
+                )
+            }
+        }
+        .customTwoButtonAlert(
+            title: "Retake the quiz?",
+            message: "Your current answers will be overwritten when you finish the quiz again.",
+            primaryButtonTitle: "Yes",
+            primaryAction: { onRedo() },
+            primaryActionType: "primary",
+            secondaryButtonTitle: "No",
+            secondaryAction: { },
+            secondaryActionType: "secondary",
+            isPresented: $showRedoAlert
+        )
     }
 
     // MARK: - Subviews
+
+    private var tabBar: some View {
+        HStack(spacing: 1) {
+            ForEach(Tab.allCases) { tab in
+                Button {
+                    let haptic = UIImpactFeedbackGenerator(style: .light)
+                    haptic.prepare()
+                    haptic.impactOccurred(intensity: 1.0)
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        selectedTab = tab
+                    }
+                } label: {
+                    Text(tab.rawValue)
+                        .modifier(Theme.Typography.SmallHeadlineStyle())
+                        .fontWeight(.bold)
+                        .foregroundStyle(selectedTab == tab ? Theme.Colors.primaryDark.opacity(0.9) : Theme.Colors.dark)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 8)
+                        .background(
+                            tabShape(for: tab)
+                                .fill(selectedTab == tab ? Theme.Colors.light : Theme.Colors.light.opacity(0.9))
+                                .shadow(
+                                    color: .black.opacity(selectedTab == tab ? 0.0 : 0.25),
+                                    radius: 0,
+                                    y: selectedTab == tab ? 0 : 3,
+                                )
+                        )
+                        .overlay(
+                            tabShape(for: tab)
+                                .stroke(Theme.Colors.primaryDark, lineWidth: selectedTab == tab ? 0 : 0)
+                        )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(0)
+        .padding(.vertical, 0)
+//        .background(
+//            RoundedRectangle(cornerRadius: 14, style: .continuous)
+//                .fill(Theme.Colors.light)
+//        )
+//        .overlay(
+//            RoundedRectangle(cornerRadius: 14, style: .continuous)
+//                .stroke(.quaternary, lineWidth: 1)
+//        )
+    }
+
+    /// Per-tab pill shape — the Results (leading) tab gets small trailing
+    /// corners, the Chat (trailing) tab gets small leading corners, so the
+    /// two tabs always read as a connected pair regardless of selection.
+    private func tabShape(for tab: Tab) -> UnevenRoundedRectangle {
+        let big: CGFloat = 18
+        let small: CGFloat = 1
+
+        let radii: RectangleCornerRadii = {
+            switch tab {
+            case .results:
+                return .init(
+                    topLeading: big,
+                    bottomLeading: big,
+                    bottomTrailing: small,
+                    topTrailing: small
+                )
+            case .chat:
+                return .init(
+                    topLeading: small,
+                    bottomLeading: small,
+                    bottomTrailing: big,
+                    topTrailing: big
+                )
+            }
+        }()
+
+        return UnevenRoundedRectangle(cornerRadii: radii, style: .continuous)
+    }
+
+    private var resultsPane: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 16) {
+                if showsSimilarityGauge {
+                    HStack(alignment: .center, spacing: 16) {
+                        // Invisible counterweight so the gauge stays
+                        // centered on screen while the retake pill
+                        // sits to its right.
+                        RedoQuizButton {
+                            showRedoAlert = true
+                        }
+                        SimilarityGauge(score: similarityScore, lineWidth: 19)
+                        RedoQuizButton(action: {})
+                            .hidden()
+                            .accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .center)
+                } else {
+                    HStack {
+                        Spacer()
+                        RedoQuizButton {
+                            showRedoAlert = true
+                        }
+                    }
+                }
+
+                ForEach(Array(quiz.questions.enumerated()), id: \.element.id) { index, question in
+                    resultRow(for: question, number: index + 1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+        }
+        // Disable horizontal rubber-band overscroll. `.basedOnSize` only
+        // bounces along an axis when content actually overflows it — so
+        // vertical bounce stays, horizontal stops.
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+    }
+
+    private var chatPane: some View {
+        QuizChatPane(
+            coupleId: coupleStore.coupleId ?? "",
+            quizId: quiz.id,
+            yourUID: yourUID,
+            partnerName: partnerName
+        )
+    }
 
     @ViewBuilder
     private func categoryBackground<Content: View>(@ViewBuilder content: @escaping () -> Content) -> some View {
@@ -147,29 +294,7 @@ struct QuizResultsView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close")
             }
-
-            Text(partnerHasCompleted
-                 ? "Here's what you both said."
-                 : "Here's what you said — waiting on \(partnerName).")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
         }
-    }
-
-    private var waitingBanner: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "hourglass")
-                .foregroundStyle(Theme.Colors.primary)
-            Text("\(partnerName) hasn't finished yet. Their answers will show up here once they do.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-        }
-        .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Theme.Colors.tertiary.opacity(0.4))
-        )
     }
 
     @ViewBuilder
@@ -268,6 +393,220 @@ struct QuizResultsView: View {
                 partnerName = "Partner"
             }
         }
+    }
+}
+
+// MARK: - Chat Pane
+
+/// Live chat thread for one quiz. Held inside QuizResultsView's `.chat` tab.
+/// Owns its own `QuizChatStore` so the snapshot listener starts/stops with
+/// the screen's lifecycle.
+private struct QuizChatPane: View {
+    let coupleId: String
+    let quizId: String
+    let yourUID: String
+    let partnerName: String
+
+    @StateObject private var store: QuizChatStore
+    @FocusState private var inputFocused: Bool
+
+    init(coupleId: String, quizId: String, yourUID: String, partnerName: String) {
+        self.coupleId = coupleId
+        self.quizId = quizId
+        self.yourUID = yourUID
+        self.partnerName = partnerName
+        _store = StateObject(wrappedValue: QuizChatStore(coupleId: coupleId, quizId: quizId))
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            messagesScroll
+            inputBar
+        }
+        .onAppear {
+            // Avoid starting a listener with an empty couple id (e.g. before
+            // the couple has finished loading on first launch).
+            if !coupleId.isEmpty {
+                store.startListening()
+            }
+        }
+        .onDisappear {
+            store.stopListening()
+        }
+        .alert(
+            "Couldn't load chat",
+            isPresented: Binding(
+                get: { store.errorMessage != nil },
+                set: { if !$0 { store.clearError() } }
+            ),
+            actions: {
+                Button("OK", role: .cancel) { store.clearError() }
+            },
+            message: {
+                Text(store.errorMessage ?? "")
+            }
+        )
+    }
+
+    private var messagesScroll: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.vertical, showsIndicators: false) {
+                LazyVStack(spacing: 8) {
+                        ForEach(store.messages) { message in
+                            MessageBubble(
+                                message: message,
+                                isMine: message.senderUID == yourUID
+                            )
+                            .id(message.id)
+                        }
+                }
+                .padding(.horizontal)
+                .padding(.top, 12)
+                .padding(.bottom, 8)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            .scrollDismissesKeyboard(.interactively)
+            .defaultScrollAnchor(.bottom)
+            .onChange(of: store.messages.count) { _, _ in
+                if let lastId = store.messages.last?.id {
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        proxy.scrollTo(lastId, anchor: .bottom)
+                    }
+                }
+            }
+        }
+    }
+
+    private var inputBar: some View {
+        HStack(spacing: 8) {
+            TextField("Message", text: $store.draft, axis: .vertical)
+                .lineLimit(1...5)
+                .modifier(Theme.Typography.CaptionStyle())
+                .foregroundStyle(Theme.Colors.dark)
+                .focused($inputFocused)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(
+                    Capsule().fill(Theme.Colors.primary.opacity(0.2))
+                )
+                .submitLabel(.send)
+                .onSubmit { Task { await store.send() } }
+
+            Button {
+                let haptic = UIImpactFeedbackGenerator(style: .light)
+                haptic.prepare()
+                haptic.impactOccurred(intensity: 1.0)
+                Task { await store.send() }
+            } label: {
+                Image(systemName: "arrow.up")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 36, height: 36)
+                    .background(
+                        Circle().fill(canSend ? Theme.Colors.primary : Theme.Colors.primary.opacity(0.4))
+                    )
+            }
+            .buttonStyle(.plain)
+            .disabled(!canSend)
+            .accessibilityLabel("Send message")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+    }
+
+    private var canSend: Bool {
+        !store.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+}
+
+private struct MessageBubble: View {
+    let message: QuizChatMessage
+    let isMine: Bool
+
+    var body: some View {
+        HStack {
+            if isMine { Spacer(minLength: 40) }
+            Text(message.text)
+                .font(.subheadline)
+                .foregroundStyle(isMine ? .white : Theme.Colors.dark)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(isMine ? Theme.Colors.primary : Theme.Colors.light)
+                )
+                .overlay {
+                    if !isMine {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(.quaternary, lineWidth: 1)
+                    }
+                }
+            if !isMine { Spacer(minLength: 40) }
+        }
+    }
+}
+
+// MARK: - Redo Quiz Button
+
+/// Pill button rendered next to the SimilarityGauge. A counterclockwise
+/// arrow icon sits to the left of a "Retake" label. Press animation and
+/// shadow match the quiz cards (offset + shadow collapse on press).
+private struct RedoQuizButton: View {
+    let action: () -> Void
+
+    @State private var isPressed: Bool = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: "arrow.counterclockwise")
+                Text("Retake")
+            }
+            .modifier(Theme.Typography.SmallHeadlineStyle())
+            .foregroundStyle(Theme.Colors.primaryDark)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(
+                Capsule()
+                    .fill(Theme.Colors.tertiary.opacity(0.9))
+                    .shadow(
+                        color: .black.opacity(isPressed ? 0.0 : 0.25),
+                        radius: 0,
+                        y: isPressed ? 0 : 3
+                    )
+            )
+            .overlay(
+                Capsule()
+                    .stroke(Theme.Colors.primaryDark.opacity(0.4), lineWidth: 1)
+            )
+            .offset(y: isPressed ? 3 : 0)
+            .animation(.easeOut(duration: 0.12), value: isPressed)
+        }
+        .buttonStyle(
+            RedoQuizPressReportingButtonStyle { pressed in
+                isPressed = pressed
+            }
+        )
+        .accessibilityLabel("Retake quiz")
+    }
+}
+
+/// Reports the press state up to `RedoQuizButton` and fires a light haptic
+/// on press-down so the tactile tick lines up with the visual settle.
+private struct RedoQuizPressReportingButtonStyle: ButtonStyle {
+    let onPressChanged: (Bool) -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed {
+                    let haptic = UIImpactFeedbackGenerator(style: .light)
+                    haptic.prepare()
+                    haptic.impactOccurred(intensity: 1.0)
+                }
+                onPressChanged(pressed)
+            }
     }
 }
 

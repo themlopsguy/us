@@ -17,6 +17,7 @@ struct QuizHost: View {
     @EnvironmentObject private var quizAnswersStore: QuizAnswersStore
 
     @State private var mode: Mode
+    @State private var isDraft: Bool = false
 
     enum Mode: Equatable {
         case play
@@ -32,13 +33,19 @@ struct QuizHost: View {
         Group {
             switch mode {
             case .play:
-                QuizPlayerView(quiz: quiz, onFinish: {
+                QuizPlayerView(quiz: quiz, isDraft: isDraft, onFinish: {
+                    isDraft = false
                     withAnimation(.easeInOut(duration: 0.2)) {
                         mode = .results
                     }
                 })
             case .results:
-                QuizResultsView(quiz: quiz)
+                QuizResultsView(quiz: quiz, onRedo: {
+                    isDraft = true
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        mode = .play
+                    }
+                })
             }
         }
     }

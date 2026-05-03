@@ -18,31 +18,41 @@ struct QuizHomeView: View {
     private let topics: [QuizTopic] = QuizCatalog.shared.topics
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                header
-
-                QuizTopicsListView(topics: topics) { topic in
-                    selectedTopic = topic
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    header
+                    
+                    QuizTopicsListView(
+                        topics: topics,
+                        progressFor: { progress(for: $0) },
+                        onSelect: { selectedTopic = $0 }
+                    )
                 }
+                .padding()
             }
-            .padding()
+            .navigationDestination(item: $selectedTopic) { topic in
+                QuizListScreen(topic: topic)
+            }
+            .task {
+                await quizAnswersStore.refresh()
+            }
         }
-        .navigationDestination(item: $selectedTopic) { topic in
-            QuizListScreen(topic: topic)
+
+    /// Fraction of a topic's quizzes that both partners have completed.
+    /// Returns 0 for empty topics so the ring renders cleanly.
+    private func progress(for topic: QuizTopic) -> Double {
+        guard !topic.quizzes.isEmpty else { return 0 }
+        let completed = topic.quizzes.reduce(0) { running, quiz in
+            running + (quizAnswersStore.status(for: quiz.id) == .completed ? 1 : 0)
         }
-        .task {
-            await quizAnswersStore.refresh()
-        }
+        return Double(completed) / Double(topic.quizzes.count)
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Pick a topic")
-                .font(.title2.weight(.semibold))
-            Text("Answer on your own time. Compare once you both finish.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            Text("Topics")
+                .modifier(Theme.Typography.LargeTitleStyle())
+                .foregroundStyle(Theme.Colors.dark)
         }
     }
 }

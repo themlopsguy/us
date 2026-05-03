@@ -99,6 +99,22 @@ final class QuizAnswersRepository {
         }
     }
 
+    /// Atomically replaces the current user's answers map and stamps
+    /// `completedAt` to now. Used by the "redo quiz" flow so old answers
+    /// aren't visible mid-retake — the new set lands all at once on finish.
+    func replaceMyAnswers(
+        coupleId: String,
+        quizId: String,
+        answers: [String: String]
+    ) async throws {
+        let uid = try requireUID()
+        let ref = FirestorePaths.quizAnswersDoc(coupleId: coupleId, quizId: quizId, db: client.db)
+        try await ref.updateData([
+            "submissions.\(uid).answers": answers,
+            "submissions.\(uid).completedAt": Date()
+        ])
+    }
+
     /// Marks the current user's submission as complete.
     func markCompleted(coupleId: String, quizId: String) async throws {
         let uid = try requireUID()

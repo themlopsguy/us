@@ -1,0 +1,1230 @@
+{
+  "id": "the_two_of_us",
+  "title": "The Two of Us",
+  "icon": "couple",
+  "order": 1,
+  "quizzes": [
+    {
+      "id": "tt_date_night_escapades",
+      "title": "Date Night Escapades",
+      "category": "wouldYouRather",
+      "order": 1,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "relationship_date_night_escapades_q01",
+          "prompt": "Would you rather?",
+          "optionA": "Dress up for a fancy dinner date",
+          "optionAEmoji": "🍷",
+          "optionB": "Keep it casual for a laid-back date",
+          "optionBEmoji": "🧢"
+        },
+        {
+          "id": "relationship_date_night_escapades_q02",
+          "prompt": "Would you rather?",
+          "optionA": "Go out for a planned date night",
+          "optionAEmoji": "🗓️",
+          "optionB": "Be surprised with a spontaneous date",
+          "optionBEmoji": "🎉"
+        },
+        {
+          "id": "relationship_date_night_escapades_q03",
+          "prompt": "Would you rather?",
+          "optionA": "Have a candlelit dinner together",
+          "optionAEmoji": "🕯️",
+          "optionB": "Go somewhere fun and active together",
+          "optionBEmoji": "🎳"
+        },
+        {
+          "id": "relationship_date_night_escapades_q04",
+          "prompt": "Would you rather?",
+          "optionA": "Go to a rooftop bar with a view",
+          "optionAEmoji": "🌆",
+          "optionB": "Have a cozy picnic under the stars",
+          "optionBEmoji": "🌌"
+        },
+        {
+          "id": "relationship_date_night_escapades_q05",
+          "prompt": "Would you rather?",
+          "optionA": "Try a brand-new restaurant",
+          "optionAEmoji": "🍽️",
+          "optionB": "Return to a favorite date-night spot",
+          "optionBEmoji": "❤️"
+        },
+        {
+          "id": "relationship_date_night_escapades_q06",
+          "prompt": "Would you rather?",
+          "optionA": "Go dancing together",
+          "optionAEmoji": "💃",
+          "optionB": "Watch a movie together",
+          "optionBEmoji": "🎬"
+        },
+        {
+          "id": "relationship_date_night_escapades_q07",
+          "prompt": "Would you rather?",
+          "optionA": "Plan a full evening with multiple stops",
+          "optionAEmoji": "🗺️",
+          "optionB": "Keep the whole date simple and low-key",
+          "optionBEmoji": "🌙"
+        },
+        {
+          "id": "relationship_date_night_escapades_q08",
+          "prompt": "Would you rather?",
+          "optionA": "Go on a daytime adventure date",
+          "optionAEmoji": "☀️",
+          "optionB": "Go on a romantic evening date",
+          "optionBEmoji": "🌃"
+        },
+        {
+          "id": "relationship_date_night_escapades_q09",
+          "prompt": "Would you rather?",
+          "optionA": "Cook a special meal together at home",
+          "optionAEmoji": "👩‍🍳",
+          "optionB": "Go out and let someone else do everything",
+          "optionBEmoji": "🍾"
+        },
+        {
+          "id": "relationship_date_night_escapades_q10",
+          "prompt": "Would you rather?",
+          "optionA": "Go somewhere lively and social",
+          "optionAEmoji": "🎶",
+          "optionB": "Go somewhere quiet and intimate",
+          "optionBEmoji": "🤍"
+        },
+        {
+          "id": "relationship_date_night_escapades_q11",
+          "prompt": "Would you rather?",
+          "optionA": "Have a date built around great food",
+          "optionAEmoji": "🍝",
+          "optionB": "Have a date built around a fun experience",
+          "optionBEmoji": "🎡"
+        },
+        {
+          "id": "relationship_date_night_escapades_q12",
+          "prompt": "Would you rather?",
+          "optionA": "End the night with a long walk together",
+          "optionAEmoji": "🚶",
+          "optionB": "End the night cuddled up at home",
+          "optionBEmoji": "🛋️"
+        }
+      ]
+    },
+    {
+      "id": "tt_anniversary_vibes",
+      "title": "Anniversary Vibes",
+      "category": "agreeOrDisagree",
+      "order": 2,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "relationship_anniversary_vibes_q01",
+          "prompt": "Anniversaries should feel special, even if the celebration is simple."
+        },
+        {
+          "id": "relationship_anniversary_vibes_q02",
+          "prompt": "I care more about thoughtful effort on an anniversary than spending a lot of money."
+        },
+        {
+          "id": "relationship_anniversary_vibes_q03",
+          "prompt": "I like the idea of having traditions we repeat every anniversary."
+        },
+        {
+          "id": "relationship_anniversary_vibes_q04",
+          "prompt": "A handwritten note or message can mean more than a gift on an anniversary."
+        },
+        {
+          "id": "relationship_anniversary_vibes_q05",
+          "prompt": "I would be disappointed if an anniversary passed without being acknowledged."
+        },
+        {
+          "id": "relationship_anniversary_vibes_q06",
+          "prompt": "I like looking back on memories from earlier in the relationship when celebrating an anniversary."
+        },
+        {
+          "id": "relationship_anniversary_vibes_q07",
+          "prompt": "I think anniversaries are a good time to reflect on how the relationship is growing."
+        },
+        {
+          "id": "relationship_anniversary_vibes_q08",
+          "prompt": "The best anniversary celebrations feel personal rather than impressive."
+        },
+        {
+          "id": "relationship_anniversary_vibes_q09",
+          "prompt": "I enjoy celebrating relationship milestones, even small ones."
+        },
+        {
+          "id": "relationship_anniversary_vibes_q10",
+          "prompt": "Feeling appreciated matters more to me on an anniversary than having a perfect plan."
+        }
+      ]
+    },
+    {
+      "id": "tt_green_flags",
+      "title": "Green Flags",
+      "category": "deepTalks",
+      "answerStyle": "multipleChoice",
+      "order": 3,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "relationship_green_flags_q01",
+          "prompt": "Which quality feels like the biggest green flag in a relationship?",
+          "choices": [
+            "Consistent communication",
+            "Emotional maturity",
+            "Kindness in everyday moments",
+            "Strong follow-through"
+          ]
+        },
+        {
+          "id": "relationship_green_flags_q02",
+          "prompt": "What makes you trust someone more over time?",
+          "choices": [
+            "They do what they say they’ll do",
+            "They’re honest even when it’s hard",
+            "They make me feel emotionally safe",
+            "They stay steady during stress"
+          ]
+        },
+        {
+          "id": "relationship_green_flags_q03",
+          "prompt": "What feels most reassuring in a healthy relationship?",
+          "choices": [
+            "Knowing where I stand",
+            "Feeling accepted as I am",
+            "Being able to talk about anything",
+            "Feeling chosen again and again"
+          ]
+        },
+        {
+          "id": "relationship_green_flags_q04",
+          "prompt": "Which behavior feels the most attractive in a partner?",
+          "choices": [
+            "They listen really well",
+            "They treat people with respect",
+            "They communicate directly",
+            "They make space for my feelings"
+          ]
+        },
+        {
+          "id": "relationship_green_flags_q05",
+          "prompt": "What kind of support means the most to you in a relationship?",
+          "choices": [
+            "Encouragement when I’m doubting myself",
+            "Patience when I’m overwhelmed",
+            "Practical help when life gets busy",
+            "Comfort when I’m emotionally low"
+          ]
+        },
+        {
+          "id": "relationship_green_flags_q06",
+          "prompt": "Which sign most clearly says someone is ready for a healthy relationship?",
+          "choices": [
+            "They can talk openly about feelings",
+            "They take accountability when they mess up",
+            "They respect boundaries without making it weird",
+            "They know how to handle conflict calmly"
+          ]
+        },
+        {
+          "id": "relationship_green_flags_q07",
+          "prompt": "What feels like the strongest sign of emotional safety?",
+          "choices": [
+            "I can be honest without fearing a bad reaction",
+            "I don’t feel judged for my feelings",
+            "Hard conversations feel possible",
+            "I feel calm being fully myself"
+          ]
+        },
+        {
+          "id": "relationship_green_flags_q08",
+          "prompt": "Which kind of effort matters most in a relationship?",
+          "choices": [
+            "Making time for each other",
+            "Checking in consistently",
+            "Remembering little things",
+            "Working through problems together"
+          ]
+        },
+        {
+          "id": "relationship_green_flags_q09",
+          "prompt": "What feels like the healthiest approach to conflict?",
+          "choices": [
+            "Talking it through right away",
+            "Taking a little space, then coming back to it",
+            "Trying to understand each other before defending",
+            "Focusing on solving it, not winning"
+          ]
+        },
+        {
+          "id": "relationship_green_flags_q10",
+          "prompt": "Which relationship dynamic sounds healthiest to you?",
+          "choices": [
+            "We challenge each other and grow",
+            "We feel calm, stable, and secure",
+            "We communicate openly and honestly",
+            "We feel like a true team"
+          ]
+        },
+        {
+          "id": "relationship_green_flags_q11",
+          "prompt": "What kind of consistency matters most from a partner?",
+          "choices": [
+            "Consistency in communication",
+            "Consistency in affection",
+            "Consistency in effort",
+            "Consistency in honesty"
+          ]
+        },
+        {
+          "id": "relationship_green_flags_q12",
+          "prompt": "What makes a relationship feel genuinely strong to you?",
+          "choices": [
+            "Mutual respect",
+            "Trust that feels earned",
+            "Connection that feels easy and real",
+            "The ability to handle hard things together"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tt_how_we_show_love",
+      "title": "How We Show Love",
+      "category": "whosMoreLikelyTo",
+      "order": 4,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "how_we_show_love_q01",
+          "prompt": "Who's more likely to show love through small thoughtful gestures?"
+        },
+        {
+          "id": "how_we_show_love_q02",
+          "prompt": "Who says \"I love you\" more often?"
+        },
+        {
+          "id": "how_we_show_love_q03",
+          "prompt": "Who's better at making the other person feel cared for after a hard day?"
+        },
+        {
+          "id": "how_we_show_love_q04",
+          "prompt": "Who’s more likely to show affection through touch?"
+        },
+        {
+          "id": "how_we_show_love_q05",
+          "prompt": "Who puts more effort into remembering the little things?"
+        },
+        {
+          "id": "how_we_show_love_q06",
+          "prompt": "Who’s more likely to do something helpful without being asked?"
+        },
+        {
+          "id": "how_we_show_love_q07",
+          "prompt": "Who’s more expressive with compliments and sweet words?"
+        },
+        {
+          "id": "how_we_show_love_q08",
+          "prompt": "Who makes quality time feel more intentional?"
+        }
+      ]
+    },
+    {
+      "id": "tt_long_distance_hearts",
+      "title": "Long-Distance Hearts",
+      "category": "agreeOrDisagree",
+      "order": 5,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "long_distance_hearts_q01",
+          "prompt": "A relationship can stay strong even when two people go long stretches without seeing each other in person."
+        },
+        {
+          "id": "long_distance_hearts_q02",
+          "prompt": "Consistent communication matters more in long-distance relationships than constant communication."
+        },
+        {
+          "id": "long_distance_hearts_q03",
+          "prompt": "I would need a clear plan for seeing each other again in order to feel secure in a long-distance relationship."
+        },
+        {
+          "id": "long_distance_hearts_q04",
+          "prompt": "Small check-ins throughout the day would mean a lot to me in a long-distance relationship."
+        },
+        {
+          "id": "long_distance_hearts_q05",
+          "prompt": "Trust would matter even more to me than romance in a long-distance relationship."
+        },
+        {
+          "id": "long_distance_hearts_q06",
+          "prompt": "Virtual dates can still feel meaningful and romantic."
+        },
+        {
+          "id": "long_distance_hearts_q07",
+          "prompt": "I would rather have fewer high-quality conversations than be in constant contact during long distance."
+        },
+        {
+          "id": "long_distance_hearts_q08",
+          "prompt": "Physical distance would make me value emotional reassurance more."
+        },
+        {
+          "id": "long_distance_hearts_q09",
+          "prompt": "I think long distance can reveal how serious two people really are about each other."
+        },
+        {
+          "id": "long_distance_hearts_q10",
+          "prompt": "A strong emotional connection can make long distance feel worth it."
+        }
+      ]
+    },
+    {
+      "id": "tt_growing_together",
+      "title": "Growing Together",
+      "category": "deepTalks",
+      "answerStyle": "textOnly",
+      "order": 6,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "growing_together_q01",
+          "prompt": "What does growing together in a relationship look like to you?"
+        },
+        {
+          "id": "growing_together_q02",
+          "prompt": "What’s one way you hope a relationship helps you become a better version of yourself?"
+        },
+        {
+          "id": "growing_together_q03",
+          "prompt": "How do you want a partner to support your personal goals and growth?"
+        },
+        {
+          "id": "growing_together_q04",
+          "prompt": "What kind of changes in a relationship feel healthy to you over time?"
+        },
+        {
+          "id": "growing_together_q05",
+          "prompt": "What do you think helps two people stay connected while they’re both changing and evolving?"
+        },
+        {
+          "id": "growing_together_q06",
+          "prompt": "What’s something you think couples should learn how to grow through together?"
+        },
+        {
+          "id": "growing_together_q07",
+          "prompt": "How can a relationship create space for both togetherness and individuality?"
+        },
+        {
+          "id": "growing_together_q08",
+          "prompt": "What’s one area of life where you’d love to grow more with a partner?"
+        },
+        {
+          "id": "growing_together_q09",
+          "prompt": "How do you think love changes when two people truly grow together over time?"
+        },
+        {
+          "id": "growing_together_q10",
+          "prompt": "What would make you feel proud of how a relationship is growing?"
+        }
+      ]
+    },
+    {
+      "id": "tt_favorite_moments",
+      "title": "Favorite Moments",
+      "category": "photoAnswer",
+      "order": 7,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "relationship_favorite_moments_q01",
+          "prompt": "A photo of a moment with us that you’d relive in a heartbeat."
+        },
+        {
+          "id": "relationship_favorite_moments_q02",
+          "prompt": "A picture that captures one of your favorite memories of us together."
+        },
+        {
+          "id": "relationship_favorite_moments_q03",
+          "prompt": "A photo from a date or outing with us that makes you smile every time."
+        },
+        {
+          "id": "relationship_favorite_moments_q04",
+          "prompt": "A picture that feels the most like \"us.\""
+        },
+        {
+          "id": "relationship_favorite_moments_q05",
+          "prompt": "A photo of a simple moment together that meant more to you than people would guess."
+        },
+        {
+          "id": "relationship_favorite_moments_q06",
+          "prompt": "A picture from a place we went together that you still think about."
+        },
+        {
+          "id": "relationship_favorite_moments_q07",
+          "prompt": "A photo that captures a time you felt especially close to me."
+        },
+        {
+          "id": "relationship_favorite_moments_q08",
+          "prompt": "A picture you’d choose to represent one of the best chapters of our relationship so far."
+        }
+      ]
+    },
+    {
+      "id": "tt_us_in_the_future",
+      "title": "Us in the Future",
+      "category": "wouldYouRather",
+      "order": 8,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "us_in_the_future_q01",
+          "prompt": "Would you rather?",
+          "optionA": "Build a quiet life together in one place",
+          "optionAEmoji": "🏡",
+          "optionB": "Create a life together full of change and adventure",
+          "optionBEmoji": "🌍"
+        },
+        {
+          "id": "us_in_the_future_q02",
+          "prompt": "Would you rather?",
+          "optionA": "Spend the future making lots of new memories together",
+          "optionAEmoji": "📸",
+          "optionB": "Spend the future building a deep sense of stability together",
+          "optionBEmoji": "🧱"
+        },
+        {
+          "id": "us_in_the_future_q03",
+          "prompt": "Would you rather?",
+          "optionA": "Dream big together and figure things out as you go",
+          "optionAEmoji": "✨",
+          "optionB": "Make a careful plan together for the life you want",
+          "optionBEmoji": "🗺️"
+        },
+        {
+          "id": "us_in_the_future_q04",
+          "prompt": "Would you rather?",
+          "optionA": "Have a future filled with shared traditions",
+          "optionAEmoji": "🕯️",
+          "optionB": "Have a future filled with spontaneous surprises",
+          "optionBEmoji": "🎉"
+        },
+        {
+          "id": "us_in_the_future_q05",
+          "prompt": "Would you rather?",
+          "optionA": "Grow closer through everyday routines",
+          "optionAEmoji": "☕",
+          "optionB": "Grow closer through big life experiences",
+          "optionBEmoji": "🎢"
+        },
+        {
+          "id": "us_in_the_future_q06",
+          "prompt": "Would you rather?",
+          "optionA": "Focus on building a peaceful home life together",
+          "optionAEmoji": "🛋️",
+          "optionB": "Focus on building an exciting life outside the home together",
+          "optionBEmoji": "🌆"
+        },
+        {
+          "id": "us_in_the_future_q07",
+          "prompt": "Would you rather?",
+          "optionA": "Know exactly where life is heading together",
+          "optionAEmoji": "🧭",
+          "optionB": "Leave more room for the unexpected in your future together",
+          "optionBEmoji": "🌠"
+        },
+        {
+          "id": "us_in_the_future_q08",
+          "prompt": "Would you rather?",
+          "optionA": "Be the kind of couple that builds a strong little world of your own",
+          "optionAEmoji": "🏠",
+          "optionB": "Be the kind of couple that is always exploring what’s next",
+          "optionBEmoji": "🚀"
+        },
+        {
+          "id": "us_in_the_future_q09",
+          "prompt": "Would you rather?",
+          "optionA": "Spend more energy creating comfort and security together",
+          "optionAEmoji": "🤍",
+          "optionB": "Spend more energy chasing goals and dreams together",
+          "optionBEmoji": "🏆"
+        },
+        {
+          "id": "us_in_the_future_q10",
+          "prompt": "Would you rather?",
+          "optionA": "Picture a future that feels calm and grounded",
+          "optionAEmoji": "🌿",
+          "optionB": "Picture a future that feels bold and full of possibility",
+          "optionBEmoji": "🔥"
+        }
+      ]
+    },
+    {
+      "id": "tt_keeping_the_spark",
+      "title": "Keeping the Spark",
+      "category": "deepTalks",
+      "answerStyle": "multipleChoice",
+      "order": 9,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "keeping_the_spark_q01",
+          "prompt": "What helps keep romantic energy alive the most in a relationship?",
+          "choices": [
+            "Trying new things together",
+            "Making time for intentional dates",
+            "Flirting regularly",
+            "Staying emotionally connected"
+          ]
+        },
+        {
+          "id": "keeping_the_spark_q02",
+          "prompt": "What makes attraction feel strongest over time?",
+          "choices": [
+            "Feeling deeply understood",
+            "Keeping a sense of mystery",
+            "Physical affection staying consistent",
+            "Watching each other grow"
+          ]
+        },
+        {
+          "id": "keeping_the_spark_q03",
+          "prompt": "Which kind of effort matters most for keeping the spark alive?",
+          "choices": [
+            "Being playful with each other",
+            "Making romance feel intentional",
+            "Showing appreciation often",
+            "Not taking each other for granted"
+          ]
+        },
+        {
+          "id": "keeping_the_spark_q04",
+          "prompt": "What makes a relationship feel the least routine to you?",
+          "choices": [
+            "Spontaneous plans",
+            "Unexpected affection",
+            "Meaningful conversations",
+            "Shared adventures"
+          ]
+        },
+        {
+          "id": "keeping_the_spark_q05",
+          "prompt": "What kind of moment tends to reignite connection the most?",
+          "choices": [
+            "A really fun night together",
+            "A deep emotional conversation",
+            "A romantic gesture",
+            "A quiet moment of real closeness"
+          ]
+        },
+        {
+          "id": "keeping_the_spark_q06",
+          "prompt": "What can make romance fade the fastest if it goes unchecked?",
+          "choices": [
+            "Falling into too much routine",
+            "Lack of effort",
+            "Poor communication",
+            "Feeling emotionally disconnected"
+          ]
+        },
+        {
+          "id": "keeping_the_spark_q07",
+          "prompt": "What feels most important for keeping a long-term relationship exciting?",
+          "choices": [
+            "Continuing to date each other",
+            "Keeping curiosity about each other alive",
+            "Making room for fun and humor",
+            "Protecting time for intimacy"
+          ]
+        },
+        {
+          "id": "keeping_the_spark_q08",
+          "prompt": "What kind of affection feels most powerful for maintaining closeness?",
+          "choices": [
+            "Frequent small touches",
+            "Words that feel sincere and loving",
+            "Intentional quality time",
+            "Acts that make life easier"
+          ]
+        },
+        {
+          "id": "keeping_the_spark_q09",
+          "prompt": "What best helps love feel fresh instead of stale?",
+          "choices": [
+            "Doing new things together",
+            "Talking openly about needs and desires",
+            "Making each other feel chosen",
+            "Creating moments that feel special"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tt_red_flags",
+      "title": "Red Flags",
+      "category": "deepTalks",
+      "answerStyle": "multipleChoice",
+      "order": 10,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "red_flags_q01",
+          "prompt": "Which behavior would feel like the biggest red flag to you early in a relationship?",
+          "choices": [
+            "Inconsistent communication",
+            "Being rude to other people",
+            "Avoiding accountability",
+            "Moving way too fast"
+          ]
+        },
+        {
+          "id": "red_flags_q02",
+          "prompt": "What would make you question someone’s emotional maturity the most?",
+          "choices": [
+            "They shut down during hard conversations",
+            "They blame other people for everything",
+            "They can’t apologize sincerely",
+            "They turn every disagreement into a bigger fight"
+          ]
+        },
+        {
+          "id": "red_flags_q03",
+          "prompt": "Which communication habit feels the most unhealthy in a relationship?",
+          "choices": [
+            "Giving mixed signals",
+            "Avoiding difficult conversations",
+            "Using silence to punish the other person",
+            "Only communicating when it benefits them"
+          ]
+        },
+        {
+          "id": "red_flags_q04",
+          "prompt": "What kind of behavior would make trust hardest to build?",
+          "choices": [
+            "Frequent little lies",
+            "Being secretive for no clear reason",
+            "Breaking promises casually",
+            "Acting differently depending on who’s around"
+          ]
+        },
+        {
+          "id": "red_flags_q05",
+          "prompt": "Which sign would make you feel the least emotionally safe?",
+          "choices": [
+            "They dismiss your feelings",
+            "They get defensive about everything",
+            "They mock vulnerability",
+            "They make you feel like you’re too much"
+          ]
+        },
+        {
+          "id": "red_flags_q06",
+          "prompt": "What feels like the clearest sign of unhealthy conflict behavior?",
+          "choices": [
+            "Wanting to win instead of understand",
+            "Bringing up old issues just to hurt you",
+            "Refusing to talk things through",
+            "Making problems feel one-sided"
+          ]
+        },
+        {
+          "id": "red_flags_q07",
+          "prompt": "Which pattern would concern you most over time?",
+          "choices": [
+            "Low effort becoming the norm",
+            "Affection only showing up when convenient",
+            "Repeated excuses with no change",
+            "Emotional inconsistency"
+          ]
+        },
+        {
+          "id": "red_flags_q08",
+          "prompt": "What would feel like the biggest respect issue in a relationship?",
+          "choices": [
+            "Talking over you constantly",
+            "Ignoring your boundaries",
+            "Belittling your interests",
+            "Making jokes at your expense"
+          ]
+        },
+        {
+          "id": "red_flags_q09",
+          "prompt": "Which behavior would make a relationship feel the most unstable?",
+          "choices": [
+            "Hot-and-cold affection",
+            "Unpredictable reactions",
+            "Never knowing where you stand",
+            "Big promises with little follow-through"
+          ]
+        },
+        {
+          "id": "red_flags_q10",
+          "prompt": "What would be the hardest red flag for you to overlook, even if you really liked someone?",
+          "choices": [
+            "Dishonesty",
+            "Lack of empathy",
+            "Controlling behavior",
+            "Disrespect during conflict"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tt_our_dream_date",
+      "title": "Our Dream Date",
+      "category": "thisOrThat",
+      "order": 11,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "our_dream_date_q01",
+          "prompt": "This or that?",
+          "optionAImage": "q1-dd-picnic",
+          "optionBImage": "q1-dd-rooftop-city-dinner"
+        },
+        {
+          "id": "our_dream_date_q02",
+          "prompt": "This or that?",
+          "optionAImage": "q2-dd-carnival",
+          "optionBImage": "q2-dd-museum"
+        },
+        {
+          "id": "our_dream_date_q03",
+          "prompt": "This or that?",
+          "optionAImage": "q3-dd-coffee-shop",
+          "optionBImage": "q3-dd-fancy-restaurant"
+        },
+        {
+          "id": "our_dream_date_q04",
+          "prompt": "This or that?",
+          "optionAImage": "q4-dd-beach-bonfire",
+          "optionBImage": "q4-dd-stargazing-night"
+        },
+        {
+          "id": "our_dream_date_q05",
+          "prompt": "This or that?",
+          "optionAImage": "q5-dd-cook-at-home",
+          "optionBImage": "q5-dd-street-food"
+        },
+        {
+          "id": "our_dream_date_q06",
+          "prompt": "This or that?",
+          "optionAImage": "q6-dd-jazz-club",
+          "optionBImage": "q6-dd-outdoor-movie"
+        },
+        {
+          "id": "our_dream_date_q07",
+          "prompt": "This or that?",
+          "optionAImage": "q7-dd-arcade",
+          "optionBImage": "q7-dd-bookstore"
+        },
+        {
+          "id": "our_dream_date_q08",
+          "prompt": "This or that?",
+          "optionAImage": "q8-dd-kayaking",
+          "optionBImage": "q8-dd-spa"
+        },
+        {
+          "id": "our_dream_date_q09",
+          "prompt": "This or that?",
+          "optionAImage": "q9-dd-cocktail-bar",
+          "optionBImage": "q9-dd-winery"
+        }
+      ]
+    },
+    {
+      "id": "tt_the_little_rituals",
+      "title": "The Little Rituals",
+      "category": "whosMoreLikelyTo",
+      "order": 12,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "the_little_rituals_q01",
+          "prompt": "Who's more likely to create a small routine that becomes our thing?"
+        },
+        {
+          "id": "the_little_rituals_q02",
+          "prompt": "Who’s better at remembering the little traditions we’ve started?"
+        },
+        {
+          "id": "the_little_rituals_q03",
+          "prompt": "Who’s more likely to turn an ordinary moment into something sentimental?"
+        },
+        {
+          "id": "the_little_rituals_q04",
+          "prompt": "Who’s more likely to want a favorite spot, meal, or activity that we always come back to?"
+        },
+        {
+          "id": "the_little_rituals_q05",
+          "prompt": "Who’s more likely to notice when one of our little habits goes missing?"
+        },
+        {
+          "id": "the_little_rituals_q06",
+          "prompt": "Who puts more meaning into the small things we do regularly together?"
+        },
+        {
+          "id": "the_little_rituals_q07",
+          "prompt": "Who’s more likely to start a cute tradition just because it feels special?"
+        },
+        {
+          "id": "the_little_rituals_q08",
+          "prompt": "Who’s more likely to keep a tiny relationship habit going over time?"
+        },
+        {
+          "id": "the_little_rituals_q09",
+          "prompt": "Who cares more about having little routines that make the relationship feel like us?"
+        },
+        {
+          "id": "the_little_rituals_q10",
+          "prompt": "Who’s more likely to make everyday affection feel consistent through small repeated gestures?"
+        }
+      ]
+    },
+    {
+      "id": "tt_need_some_privacy",
+      "title": "Need Some Privacy?",
+      "category": "agreeOrDisagree",
+      "order": 13,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "need_some_privacy_q01",
+          "prompt": "Being in a healthy relationship still means having some private space of my own."
+        },
+        {
+          "id": "need_some_privacy_q02",
+          "prompt": "I think partners should be able to have thoughts, conversations, or interests that stay personal."
+        },
+        {
+          "id": "need_some_privacy_q03",
+          "prompt": "I need alone time sometimes, even when the relationship is going well."
+        },
+        {
+          "id": "need_some_privacy_q04",
+          "prompt": "Privacy and secrecy are not the same thing in a relationship."
+        },
+        {
+          "id": "need_some_privacy_q05",
+          "prompt": "I feel like there should be complete transparency in a relationship."
+        },
+        {
+          "id": "need_some_privacy_q06",
+          "prompt": "I’m comfortable with a relationship where we share a lot but still keep some boundaries around personal space."
+        },
+        {
+          "id": "need_some_privacy_q07",
+          "prompt": "Wanting privacy in some areas does not mean someone is less committed to the relationship."
+        },
+        {
+          "id": "need_some_privacy_q08",
+          "prompt": "I prefer to talk openly about privacy expectations instead of just assuming we see them the same way."
+        }
+      ]
+    },
+    {
+      "id": "tt_expressing_love",
+      "title": "Expressing Love",
+      "category": "neverHaveIEver",
+      "order": 14,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "expressing_love_q01",
+          "prompt": "Never have I ever done something small and thoughtful for my partner without telling them it was me."
+        },
+        {
+          "id": "expressing_love_q02",
+          "prompt": "Never have I ever saved a message, photo, or little memory from my partner because it meant a lot to me."
+        },
+        {
+          "id": "expressing_love_q03",
+          "prompt": "Never have I ever gone out of my way to make my partner’s day easier."
+        },
+        {
+          "id": "expressing_love_q04",
+          "prompt": "Never have I ever shown affection through a small touch without saying anything."
+        },
+        {
+          "id": "expressing_love_q05",
+          "prompt": "Never have I ever remembered a tiny detail about my partner and brought it up later."
+        },
+        {
+          "id": "expressing_love_q06",
+          "prompt": "Never have I ever checked in on my partner just because I had a feeling they needed it."
+        },
+        {
+          "id": "expressing_love_q07",
+          "prompt": "Never have I ever kept something my partner gave me because it felt sentimental."
+        },
+        {
+          "id": "expressing_love_q08",
+          "prompt": "Never have I ever done a chore, favor, or task for my partner as a way of showing love."
+        },
+        {
+          "id": "expressing_love_q09",
+          "prompt": "Never have I ever planned a small surprise just to make my partner smile."
+        },
+        {
+          "id": "expressing_love_q10",
+          "prompt": "Never have I ever felt more connected to my partner because of a simple everyday moment together."
+        }
+      ]
+    },
+    {
+      "id": "tt_our_social_life",
+      "title": "Our Social Life",
+      "category": "deepTalks",
+      "answerStyle": "multipleChoice",
+      "order": 15,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "our_social_life_q01",
+          "prompt": "As a couple, what kind of social life sounds most appealing to you?",
+          "choices": [
+            "A close-knit circle of a few favorite people",
+            "A busy calendar with lots of different friends",
+            "A balanced mix of social time and private time",
+            "Mostly doing our own thing unless something special comes up"
+          ]
+        },
+        {
+          "id": "our_social_life_q02",
+          "prompt": "What feels most important when spending time with other couples or friends together?",
+          "choices": [
+            "Feeling relaxed and able to be ourselves",
+            "Having fun and making good memories",
+            "Feeling included and connected",
+            "Knowing we still make time for each other too"
+          ]
+        },
+        {
+          "id": "our_social_life_q03",
+          "prompt": "How would you ideally handle one partner being much more social than the other?",
+          "choices": [
+            "Make compromises so both people feel comfortable",
+            "Let each person handle socializing their own way",
+            "Push each other a little to find a middle ground",
+            "Keep most plans simple and low-pressure"
+          ]
+        },
+        {
+          "id": "our_social_life_q04",
+          "prompt": "What kind of gatherings would you most enjoy as a couple?",
+          "choices": [
+            "Casual dinners or game nights with friends",
+            "Big celebrations and lively parties",
+            "Outdoor activities or group outings",
+            "Small family get-togethers"
+          ]
+        },
+        {
+          "id": "our_social_life_q05",
+          "prompt": "What would matter most to you when introducing a partner to your friends or family?",
+          "choices": [
+            "That they make a good impression",
+            "That they feel comfortable and welcomed",
+            "That everyone gets along naturally",
+            "That there isn't pressure for things to be perfect"
+          ]
+        },
+        {
+          "id": "our_social_life_q06",
+          "prompt": "When it comes to friendships outside the relationship, what feels healthiest?",
+          "choices": [
+            "Having plenty of independent friendships",
+            "Sharing a lot of mutual friends",
+            "A mix of shared and separate social connections"
+          ]
+        },
+        {
+          "id": "our_social_life_q07",
+          "prompt": "What would make you feel most supported in your social life as a couple?",
+          "choices": [
+            "Knowing we can leave early if one of us is drained",
+            "Feeling like we're a team in social settings",
+            "Being honest about when we do or don't want to go",
+            "Respecting each other's different comfort levels"
+          ]
+        },
+        {
+          "id": "our_social_life_q08",
+          "prompt": "How involved would you want a relationship to be with extended family and community events?",
+          "choices": [
+            "Very involved and regularly showing up",
+            "Somewhat involved, mostly for important occasions",
+            "Only involved when it feels meaningful to us",
+            "Pretty low-key and selective"
+          ]
+        },
+        {
+          "id": "our_social_life_q09",
+          "prompt": "What sounds like the best long-term social dynamic as a couple?",
+          "choices": [
+            "Being known as the couple who hosts everyone",
+            "Being the couple with a few deep friendships",
+            "Being social when we want, but mostly private",
+            "Building a strong mix of friends, family, and community"
+          ]
+        },
+        {
+          "id": "our_social_life_q10",
+          "prompt": "If there was tension with friends or family around the relationship, what would matter most?",
+          "choices": [
+            "That we communicate honestly about it",
+            "That we protect the relationship first",
+            "That we try to keep the peace when possible",
+            "That both people feel heard and respected"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tt_love_languages_i",
+      "title": "Love Languages I",
+      "category": "whosMoreLikelyTo",
+      "order": 16,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "love_languages_i_q01",
+          "prompt": "Who's more likely to feel loved through kind words and compliments?"
+        },
+        {
+          "id": "love_languages_i_q02",
+          "prompt": "Who appreciates quality time the most?"
+        },
+        {
+          "id": "love_languages_i_q03",
+          "prompt": "Who's more likely to value a thoughtful gift, even if it's small?"
+        },
+        {
+          "id": "love_languages_i_q04",
+          "prompt": "Who feels most cared for when someone helps them out with something?"
+        },
+        {
+          "id": "love_languages_i_q05",
+          "prompt": "Who's more affectionate with hugs, hand-holding, or cuddling?"
+        },
+        {
+          "id": "love_languages_i_q06",
+          "prompt": "Who notices sweet little gestures the most?"
+        },
+        {
+          "id": "love_languages_i_q07",
+          "prompt": "Who would be more touched by a handwritten note?"
+        },
+        {
+          "id": "love_languages_i_q08",
+          "prompt": "Who cares more about uninterrupted one-on-one time together?"
+        },
+        {
+          "id": "love_languages_i_q09",
+          "prompt": "Who's more likely to show love by doing something helpful?"
+        },
+        {
+          "id": "love_languages_i_q10",
+          "prompt": "Who values physical closeness more in everyday moments?"
+        }
+      ]
+    },
+    {
+      "id": "tt_love_languages_ii",
+      "title": "Love Languages II",
+      "category": "whosMoreLikelyTo",
+      "order": 17,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "love_languages_ii_q01",
+          "prompt": "Who's more likely to remember the exact words that made them feel loved?"
+        },
+        {
+          "id": "love_languages_ii_q02",
+          "prompt": "Who feels most valued when someone sets aside intentional time just for them?"
+        },
+        {
+          "id": "love_languages_ii_q03",
+          "prompt": "Who's more touched by a surprise gift that shows real thought?"
+        },
+        {
+          "id": "love_languages_ii_q04",
+          "prompt": "Who feels more loved when someone takes something off their plate without being asked?"
+        },
+        {
+          "id": "love_languages_ii_q05",
+          "prompt": "Who's more likely to seek out physical closeness after a long day?"
+        },
+        {
+          "id": "love_languages_ii_q06",
+          "prompt": "Who would care more about a partner putting their phone away during time together?"
+        },
+        {
+          "id": "love_languages_ii_q07",
+          "prompt": "Who's more likely to feel disappointed when affection isn't expressed in the way they naturally receive it?"
+        },
+        {
+          "id": "love_languages_ii_q08",
+          "prompt": "Who notices more when love is shown through consistency rather than big gestures?"
+        },
+        {
+          "id": "love_languages_ii_q09",
+          "prompt": "Who would be more moved by a partner remembering something small and acting on it later?"
+        },
+        {
+          "id": "love_languages_ii_q10",
+          "prompt": "Who's more likely to show love in the same way they most want to receive it?"
+        }
+      ]
+    },
+    {
+      "id": "tt_love_languages_iii",
+      "title": "Love Languages III",
+      "category": "whosMoreLikelyTo",
+      "order": 18,
+      "explicit": false,
+      "questions": [
+        {
+          "id": "love_languages_iii_q01",
+          "prompt": "Who's more likely to feel unloved when affection isn't expressed in a way that feels natural to them?"
+        },
+        {
+          "id": "love_languages_iii_q02",
+          "prompt": "Who needs the most reassurance during a stressful season?"
+        },
+        {
+          "id": "love_languages_iii_q03",
+          "prompt": "Who's more likely to feel deeply affected when a thoughtful gesture is missed or forgotten?"
+        },
+        {
+          "id": "love_languages_iii_q04",
+          "prompt": "Who would care more about being intentionally prioritized, even in small ways?"
+        },
+        {
+          "id": "love_languages_iii_q05",
+          "prompt": "Who's more likely to feel distant when quality time starts feeling distracted or rushed?"
+        },
+        {
+          "id": "love_languages_iii_q06",
+          "prompt": "Who is more impacted by the tone of affection than the size of the gesture?"
+        },
+        {
+          "id": "love_languages_iii_q07",
+          "prompt": "Who's more likely to need love to feel consistent, not just intense once in a while?"
+        },
+        {
+          "id": "love_languages_iii_q08",
+          "prompt": "Who would be more hurt by feeling emotionally overlooked, even if everything seems fine on the surface?"
+        },
+        {
+          "id": "love_languages_iii_q09",
+          "prompt": "Who's more likely to feel most loved when their needs are noticed without having to explain them first?"
+        },
+        {
+          "id": "love_languages_iii_q10",
+          "prompt": "Who places more importance on feeling intentionally chosen again and again in a relationship?"
+        }
+      ]
+    }
+  ]
+}

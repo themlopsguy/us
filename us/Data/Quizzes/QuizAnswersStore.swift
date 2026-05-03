@@ -156,6 +156,39 @@ final class QuizAnswersStore: ObservableObject {
         }
     }
 
+    /// Replaces the viewer's answers map wholesale and marks the submission
+    /// completed in a single Firestore write. Used by the "redo quiz" flow
+    /// so a draft retake commits atomically when the user finishes.
+    func submitDraft(quizId: String, answers: [String: String]) async {
+        guard let coupleId = normalizedCoupleId else {
+            errorMessage = "No couple loaded yet — can't save answers."
+            return
+        }
+        guard let uid = sessionStore.userID else {
+            errorMessage = "Not signed in — can't save answers."
+            return
+        }
+
+        // Optimistic local update.
+        if var doc = answersByQuizId[quizId] {
+            var sub = doc.submissions[uid] ?? QuizSubmission()
+            sub.answers = answers
+            sub.completedAt = Date()
+            doc.submissions[uid] = sub
+            answersByQuizId[quizId] = doc
+        }
+
+        do {
+            try await repo.replaceMyAnswers(
+                coupleId: coupleId,
+                quizId: quizId,
+                answers: answers
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     /// Marks the current user's submission as complete.
     func markCompleted(quizId: String) async {
         guard let coupleId = normalizedCoupleId else {

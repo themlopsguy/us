@@ -32,7 +32,8 @@ enum DeepTalksAnswerStyle: String, Codable, Hashable {
 struct QuizTopic: Codable, Identifiable, Hashable {
     let id: String
     let title: String
-    let emoji: String
+    /// Asset-catalog image name rendered alongside the topic title.
+    let icon: String
     let order: Int
     let quizzes: [Quiz]
 }

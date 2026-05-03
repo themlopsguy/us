@@ -17,25 +17,27 @@ struct GamesTabView: View {
     @State private var selectedSection: Section = .games
 
     var body: some View {
-        Group {
-            if !coupleStore.hasCoupleContainer {
-                noCoupleState
-                    .navigationTitle(navigationTitle)
-            } else {
-                sectionedContent
-                    .navigationTitle(navigationTitle)
+        Backgrounds.PrimaryBackgroundContainer {
+            Group {
+                if !coupleStore.hasCoupleContainer {
+                    noCoupleState
+                        .navigationTitle(navigationTitle)
+                } else {
+                    sectionedContent
+                        .navigationTitle(navigationTitle)
+                }
             }
-        }
-        .alert(
-            "Something went wrong",
-            isPresented: Binding(
-                get: { coupleGameSessionStore.errorMessage != nil },
-                set: { if !$0 { } }
-            )
-        ) {
-            Button("OK") { }
-        } message: {
-            Text(coupleGameSessionStore.errorMessage ?? "Unknown error")
+            .alert(
+                "Something went wrong",
+                isPresented: Binding(
+                    get: { coupleGameSessionStore.errorMessage != nil },
+                    set: { if !$0 { } }
+                )
+            ) {
+                Button("OK") { }
+            } message: {
+                Text(coupleGameSessionStore.errorMessage ?? "Unknown error")
+            }
         }
     }
 

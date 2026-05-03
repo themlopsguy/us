@@ -7,41 +7,38 @@
 
 import Foundation
 
-/// In-memory catalog of all bundled quiz content. Decoded once from
-/// `quizzes.json` in the app bundle on first access.
+/// In-memory catalog of all bundled quiz content. Each topic lives in its
+/// own JSON file under `Resources/Quizzes/topics/`. Decoded once on first
+/// access.
 final class QuizCatalog {
 
     static let shared = QuizCatalog()
 
-    private let root: Root
-
-    private struct Root: Decodable {
-        let topics: [QuizTopic]
-    }
+    private let allTopics: [QuizTopic]
 
     private init() {
-        self.root = Self.loadFromBundle()
+        self.allTopics = Self.loadFromBundle()
     }
 
     // MARK: - Public API
 
     var topics: [QuizTopic] {
-        root.topics.sorted { $0.order < $1.order }
+        allTopics.sorted { $0.order < $1.order }
     }
 
     func topic(id: String) -> QuizTopic? {
-        root.topics.first(where: { $0.id == id })
+        allTopics.first(where: { $0.id == id })
     }
 
     /// Returns the topic containing the given quiz id, if any.
     func topic(containingQuizId quizId: String) -> QuizTopic? {
-        root.topics.first(where: { topic in
+        allTopics.first(where: { topic in
             topic.quizzes.contains(where: { $0.id == quizId })
         })
     }
 
     func quiz(id: String) -> Quiz? {
-        for topic in root.topics {
+        for topic in allTopics {
             if let q = topic.quizzes.first(where: { $0.id == id }) {
                 return q
             }
@@ -62,18 +59,41 @@ final class QuizCatalog {
 
     // MARK: - Loading
 
-    private static func loadFromBundle() -> Root {
-        guard let url = Bundle.main.url(forResource: "quizzes", withExtension: "json") else {
-            assertionFailure("quizzes.json not found in app bundle")
-            return Root(topics: [])
+    /// Bundled topic JSON file names (without extension). Adding a new
+    /// topic = create the file under `Resources/Quizzes/topics/` and add
+    /// its name here.
+    private static let topicFileNames: [String] = [
+        "basics",
+        "the_two_of_us",
+        "meaning_and_purpose",
+        "money_matters",
+        "the_you_files",
+        "home_and_habits",
+        "away_we_go",
+        "personal_passions",
+        "work_mode",
+        "food_and_flavor",
+        "off_the_wall",
+    ]
+
+    private static func loadFromBundle() -> [QuizTopic] {
+        let decoder = JSONDecoder()
+        var topics: [QuizTopic] = []
+
+        for name in topicFileNames {
+            guard let url = Bundle.main.url(forResource: name, withExtension: "json") else {
+                assertionFailure("Quiz topic resource not found: \(name).json")
+                continue
+            }
+            do {
+                let data = try Data(contentsOf: url)
+                let topic = try decoder.decode(QuizTopic.self, from: data)
+                topics.append(topic)
+            } catch {
+                assertionFailure("Failed to decode \(name).json: \(error)")
+            }
         }
 
-        do {
-            let data = try Data(contentsOf: url)
-            return try JSONDecoder().decode(Root.self, from: data)
-        } catch {
-            assertionFailure("Failed to decode quizzes.json: \(error)")
-            return Root(topics: [])
-        }
+        return topics
     }
 }

@@ -101,4 +101,19 @@ extension NotificationManager: @preconcurrency UNUserNotificationCenterDelegate 
     ) {
         completionHandler([.banner, .badge, .sound])
     }
+
+    /// Called when the user taps a notification (foreground, background, or
+    /// cold launch). We forward the payload to the deep-link router so the
+    /// Quiz tab can navigate to the right destination.
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let userInfo = response.notification.request.content.userInfo
+        Task { @MainActor in
+            QuizDeepLinkRouter.shared.handleNotificationPayload(userInfo)
+            completionHandler()
+        }
+    }
 }

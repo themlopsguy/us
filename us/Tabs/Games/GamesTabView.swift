@@ -16,6 +16,8 @@ struct GamesTabView: View {
 
     @State private var selectedSection: Section = .games
 
+    @ObservedObject private var quizDeepLink = QuizDeepLinkRouter.shared
+
     var body: some View {
         Backgrounds.PrimaryBackgroundContainer {
             Group {
@@ -39,6 +41,7 @@ struct GamesTabView: View {
                 Text(coupleGameSessionStore.errorMessage ?? "Unknown error")
             }
         }
+        .toolbarBackground(.hidden, for: .tabBar)
     }
 
     private var navigationTitle: String {
@@ -60,7 +63,15 @@ struct GamesTabView: View {
                     .tag(Section.quiz)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(maxHeight: .infinity)
             .animation(.easeInOut(duration: 0.2), value: selectedSection)
+            // Push notification taps land here too — flip to the Quiz
+            // section so QuizHomeView can finish handling the route.
+            .onChange(of: quizDeepLink.pendingTarget, initial: true) { _, target in
+                if target != nil {
+                    selectedSection = .quiz
+                }
+            }
         }
     }
 
@@ -155,6 +166,9 @@ struct GamesTabView: View {
         switch game.id {
         case "drawing_challenge":
             DrawChallengeLiveView()
+
+        case "connect_4":
+            Connect4GameView()
 
         default:
             ContentUnavailableView(
@@ -265,6 +279,19 @@ private struct GameCardView: View {
     }
 }
 
-//#Preview {
-//    GamesTabView()
-//}
+#if DEBUG
+#Preview {
+    let session = SessionStore.preview(userID: "preview-user")
+    let couple = CoupleStore.previewWithCouple()
+    let answers = QuizAnswersStore(sessionStore: session, coupleStore: couple)
+    let gameSessions = CoupleGameSessionStore(sessionStore: session, coupleStore: couple)
+
+    return NavigationStack {
+        GamesTabView()
+            .environmentObject(session)
+            .environmentObject(couple)
+            .environmentObject(answers)
+            .environmentObject(gameSessions)
+    }
+}
+#endif

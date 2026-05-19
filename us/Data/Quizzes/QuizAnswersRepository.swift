@@ -65,6 +65,8 @@ final class QuizAnswersRepository {
     func writeAnswer(
         coupleId: String,
         quizId: String,
+        quizTitle: String,
+        topicId: String,
         questionId: String,
         value: String
     ) async throws {
@@ -79,15 +81,20 @@ final class QuizAnswersRepository {
         }()
 
         if hasMySubmission {
-            // Already scaffolded — just write the answer.
+            // Already scaffolded — just write the answer. Refresh the
+            // denormalized title/topic in case they ever change.
             try await ref.updateData([
-                "submissions.\(uid).answers.\(questionId)": value
+                "submissions.\(uid).answers.\(questionId)": value,
+                "quizTitle": quizTitle,
+                "topicId": topicId
             ])
         } else {
             // Scaffold this user's full submission (works whether the doc
             // exists from the partner's write or doesn't exist at all).
             try await client.set(ref, [
                 "quizId": quizId,
+                "quizTitle": quizTitle,
+                "topicId": topicId,
                 "submissions": [
                     uid: [
                         "answers": [questionId: value],
@@ -105,23 +112,34 @@ final class QuizAnswersRepository {
     func replaceMyAnswers(
         coupleId: String,
         quizId: String,
+        quizTitle: String,
+        topicId: String,
         answers: [String: String]
     ) async throws {
         let uid = try requireUID()
         let ref = FirestorePaths.quizAnswersDoc(coupleId: coupleId, quizId: quizId, db: client.db)
         try await ref.updateData([
             "submissions.\(uid).answers": answers,
-            "submissions.\(uid).completedAt": Date()
+            "submissions.\(uid).completedAt": Date(),
+            "quizTitle": quizTitle,
+            "topicId": topicId
         ])
     }
 
     /// Marks the current user's submission as complete.
-    func markCompleted(coupleId: String, quizId: String) async throws {
+    func markCompleted(
+        coupleId: String,
+        quizId: String,
+        quizTitle: String,
+        topicId: String
+    ) async throws {
         let uid = try requireUID()
         let ref = FirestorePaths.quizAnswersDoc(coupleId: coupleId, quizId: quizId, db: client.db)
 
         try await ref.updateData([
-            "submissions.\(uid).completedAt": Date()
+            "submissions.\(uid).completedAt": Date(),
+            "quizTitle": quizTitle,
+            "topicId": topicId
         ])
     }
 

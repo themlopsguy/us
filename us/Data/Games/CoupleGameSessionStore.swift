@@ -13,6 +13,8 @@ import FirebaseFirestore
 final class CoupleGameSessionStore: ObservableObject {
 
     @Published private(set) var sessionsByGameId: [String: CoupleGameSession] = [:]
+    @Published private(set) var drawingDataByGameId: [String: DrawingGameData] = [:]
+    @Published private(set) var connect4DataByGameId: [String: Connect4GameData] = [:]
     @Published private(set) var isLoading: Bool = false
     @Published private(set) var errorMessage: String? = nil
 
@@ -23,6 +25,8 @@ final class CoupleGameSessionStore: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private var lastCoupleId: String? = nil
     private nonisolated(unsafe) var listenersByGameId: [String: ListenerRegistration] = [:]
+    private nonisolated(unsafe) var drawingListenersByGameId: [String: ListenerRegistration] = [:]
+    private nonisolated(unsafe) var connect4ListenersByGameId: [String: ListenerRegistration] = [:]
 
     init(
         sessionStore: SessionStore,
@@ -50,6 +54,14 @@ final class CoupleGameSessionStore: ObservableObject {
         )
     }
 
+    func drawingData(for gameId: String) -> DrawingGameData {
+        drawingDataByGameId[gameId] ?? DrawingGameData()
+    }
+
+    func connect4Data(for gameId: String) -> Connect4GameData {
+        connect4DataByGameId[gameId] ?? Connect4GameData()
+    }
+
     var activeSessions: [CoupleGameSession] {
         sessionsByGameId.values
             .filter(\.isActive)
@@ -59,7 +71,7 @@ final class CoupleGameSessionStore: ObservableObject {
                 return lhsDate > rhsDate
             }
     }
-    
+
     func activateSession(for gameId: String) async {
         let normalized = coupleStore.coupleId?.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -81,8 +93,6 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Creates a waiting session for a live game. The initiator's UID is recorded
-    /// and they become the first participant.
     func startWaitingSession(for gameId: String) async {
         guard let coupleId = normalizedCoupleId else { return }
         guard let uid = sessionStore.userID else { return }
@@ -101,8 +111,6 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// The partner joins an existing waiting session by appending themselves
-    /// to participants and flipping the status to active.
     func joinSession(for gameId: String) async {
         guard let coupleId = normalizedCoupleId else { return }
 
@@ -113,7 +121,6 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Returns true when the partner (not the current user) is waiting for them to join.
     func isPartnerWaiting(for gameId: String) -> Bool {
         guard let uid = sessionStore.userID else { return false }
         let session = self.session(for: gameId)
@@ -122,8 +129,6 @@ final class CoupleGameSessionStore: ObservableObject {
 
     // MARK: - Drawing Challenge
 
-    /// Randomly assigns drawer/guesser roles from the participants and writes to Firestore.
-    /// Pass `participantIds` explicitly when local state may not yet reflect the join.
     func assignDrawingRoles(for gameId: String, participantIds: [String]? = nil) async {
         guard let coupleId = normalizedCoupleId else { return }
 
@@ -146,7 +151,6 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Advances the drawing game phase.
     func setDrawingGamePhase(for gameId: String, phase: DrawingGamePhase) async {
         guard let coupleId = normalizedCoupleId else { return }
 
@@ -157,7 +161,6 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Sets the target word (drawer only).
     func setTargetWord(for gameId: String, word: String) async {
         guard let coupleId = normalizedCoupleId else { return }
 
@@ -168,13 +171,10 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Streams the in-progress stroke points to Firestore. Throttled to avoid
-    /// excessive writes — only sends if enough time has passed since the last update.
     private var lastActiveStrokeUpdate: Date = .distantPast
 
     func updateActiveStroke(for gameId: String, points: [DrawingPoint]) async {
         let now = Date()
-        // Throttle: only write every 150ms
         guard now.timeIntervalSince(lastActiveStrokeUpdate) >= 0.15 else { return }
         lastActiveStrokeUpdate = now
 
@@ -183,11 +183,10 @@ final class CoupleGameSessionStore: ObservableObject {
         do {
             try await repo.updateActiveStroke(coupleId: coupleId, gameId: gameId, points: points)
         } catch {
-            // Silently drop throttled write errors to avoid spamming
+            // Silently drop throttled write errors
         }
     }
 
-    /// Completes the active stroke: moves it to the strokes array and clears activeStroke.
     func completeStroke(for gameId: String, stroke: DrawingStroke) async {
         guard let coupleId = normalizedCoupleId else { return }
 
@@ -198,7 +197,6 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Clears all strokes from the canvas.
     func clearStrokes(for gameId: String) async {
         guard let coupleId = normalizedCoupleId else { return }
 
@@ -209,14 +207,11 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Checks if a guess matches the target word.
     func checkGuess(for gameId: String, guess: String) -> Bool {
-        let session = self.session(for: gameId)
-        guard let target = session.targetWord else { return false }
+        guard let target = drawingData(for: gameId).targetWord else { return false }
         return guess.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) == target
     }
 
-    /// Records a wrong guess in Firestore so both devices see it.
     func recordWrongGuess(for gameId: String, guess: String) async {
         guard let coupleId = normalizedCoupleId else { return }
 
@@ -227,7 +222,6 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Sets the game as lost with a reason ("timeUp" or "tooManyGuesses").
     func setGameLost(for gameId: String, reason: String) async {
         guard let coupleId = normalizedCoupleId else { return }
 
@@ -238,7 +232,6 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Resets drawing game fields for a new round.
     func resetDrawingGame(for gameId: String) async {
         guard let coupleId = normalizedCoupleId else { return }
 
@@ -249,7 +242,6 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Signals to the partner that this user has left the game early.
     func leaveGame(for gameId: String) async {
         guard let coupleId = normalizedCoupleId else { return }
 
@@ -260,7 +252,6 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Marks the game phase as completed (guesser won).
     func setGameWon(for gameId: String) async {
         guard let coupleId = normalizedCoupleId else { return }
 
@@ -271,7 +262,6 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Deletes the game session document entirely. Used when a live game ends.
     func deleteSession(for gameId: String) async {
         guard let coupleId = normalizedCoupleId else { return }
 
@@ -282,7 +272,6 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Fetches the partner's display name.
     func partnerDisplayName() async -> String? {
         guard let uid = sessionStore.userID else { return nil }
         guard let partnerUID = coupleStore.partnerUID(currentUID: uid) else { return nil }
@@ -295,14 +284,123 @@ final class CoupleGameSessionStore: ObservableObject {
         }
     }
 
-    /// Whether the current user is the initiator (used to decide who writes roles).
     func isInitiator(for gameId: String) -> Bool {
         sessionStore.userID == session(for: gameId).initiatedBy
     }
 
-    /// Whether the current user is the drawer.
     func isDrawer(for gameId: String) -> Bool {
-        sessionStore.userID == session(for: gameId).drawerUserId
+        sessionStore.userID == drawingData(for: gameId).drawerUserId
+    }
+
+    // MARK: - Connect 4
+
+    func startConnect4Game(for gameId: String) async {
+        guard let coupleId = normalizedCoupleId else { return }
+        guard let uid = sessionStore.userID else { return }
+        guard let partnerUID = coupleStore.partnerUID(currentUID: uid) else { return }
+
+        // The person who starts the game always goes first (red)
+        let redPlayer = uid
+        let yellowPlayer = partnerUID
+
+        do {
+            try await repo.startConnect4Game(
+                coupleId: coupleId,
+                gameId: gameId,
+                redPlayerId: redPlayer,
+                yellowPlayerId: yellowPlayer
+            )
+            try await repo.upsertSession(
+                coupleId: coupleId,
+                gameId: gameId,
+                status: .active,
+                isActive: true,
+                currentTurnUserId: redPlayer,
+                participants: [uid, partnerUID]
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func placeConnect4Piece(for gameId: String, column: Int) async {
+        guard let coupleId = normalizedCoupleId else { return }
+        guard let uid = sessionStore.userID else { return }
+
+        let data = connect4Data(for: gameId)
+        guard data.currentTurnUserId == uid, !data.isGameOver else { return }
+
+        let cellType = data.cellType(for: uid)
+        guard cellType != .empty else { return }
+
+        guard let (newBoard, row) = data.placePiece(col: column, cellValue: cellType) else { return }
+
+        // Check for win
+        if let winCells = Connect4GameData.checkWin(board: newBoard, row: row, col: column) {
+            let result = cellType == .red ? "red" : "yellow"
+            do {
+                try await repo.placeConnect4Piece(
+                    coupleId: coupleId,
+                    gameId: gameId,
+                    board: newBoard,
+                    column: column,
+                    nextTurnUserId: nil,
+                    gameResult: result,
+                    winningCells: winCells
+                )
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            return
+        }
+
+        // Check for draw
+        if Connect4GameData.isBoardFull(newBoard) {
+            do {
+                try await repo.placeConnect4Piece(
+                    coupleId: coupleId,
+                    gameId: gameId,
+                    board: newBoard,
+                    column: column,
+                    nextTurnUserId: nil,
+                    gameResult: "draw",
+                    winningCells: nil
+                )
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            return
+        }
+
+        // Normal move — switch turns
+        let partnerId = data.redPlayerId == uid ? data.yellowPlayerId : data.redPlayerId
+        do {
+            try await repo.placeConnect4Piece(
+                coupleId: coupleId,
+                gameId: gameId,
+                board: newBoard,
+                column: column,
+                nextTurnUserId: partnerId,
+                gameResult: nil,
+                winningCells: nil
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func resetConnect4Game(for gameId: String) async {
+        guard let coupleId = normalizedCoupleId else { return }
+
+        do {
+            try await repo.resetConnect4Game(coupleId: coupleId, gameId: gameId)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func isMyTurnConnect4(for gameId: String) -> Bool {
+        sessionStore.userID == connect4Data(for: gameId).currentTurnUserId
     }
 
     // MARK: - Helpers
@@ -357,6 +455,8 @@ final class CoupleGameSessionStore: ObservableObject {
     private func startListeners(coupleId: String) {
         stopAllListeners()
         sessionsByGameId = [:]
+        drawingDataByGameId = [:]
+        connect4DataByGameId = [:]
         isLoading = true
 
         let activeGames = GamesCatalog.active
@@ -384,19 +484,46 @@ final class CoupleGameSessionStore: ObservableObject {
                     self.isLoading = false
                 }
             }
-
             listenersByGameId[game.id] = listener
+
+            let drawingListener = repo.listenGameData(coupleId: coupleId, gameId: game.id) { [weak self] result in
+                guard let self else { return }
+                switch result {
+                case .success(let data):
+                    self.drawingDataByGameId[game.id] = data
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+            drawingListenersByGameId[game.id] = drawingListener
+
+            let connect4Listener = repo.listenConnect4Data(coupleId: coupleId, gameId: game.id) { [weak self] result in
+                guard let self else { return }
+                switch result {
+                case .success(let data):
+                    self.connect4DataByGameId[game.id] = data
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+            connect4ListenersByGameId[game.id] = connect4Listener
         }
     }
 
     private nonisolated func stopAllListeners() {
         listenersByGameId.values.forEach { $0.remove() }
         listenersByGameId.removeAll()
+        drawingListenersByGameId.values.forEach { $0.remove() }
+        drawingListenersByGameId.removeAll()
+        connect4ListenersByGameId.values.forEach { $0.remove() }
+        connect4ListenersByGameId.removeAll()
     }
 
     private func reset() {
         stopAllListeners()
         sessionsByGameId = [:]
+        drawingDataByGameId = [:]
+        connect4DataByGameId = [:]
         isLoading = false
         errorMessage = nil
         lastCoupleId = nil
@@ -408,12 +535,7 @@ final class CoupleGameSessionStore: ObservableObject {
             gameId: gameId,
             coupleId: coupleId ?? "",
             status: .notStarted,
-            isActive: false,
-            startedBy: nil,
-            currentTurnUserId: nil,
-            startedAt: nil,
-            updatedAt: nil,
-            completedAt: nil
+            isActive: false
         )
     }
 }

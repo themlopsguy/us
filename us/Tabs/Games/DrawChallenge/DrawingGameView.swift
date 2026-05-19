@@ -9,7 +9,7 @@ import SwiftUI
 import Combine
 
 struct DrawingGameView: View {
-    let session: CoupleGameSession
+    let drawingData: DrawingGameData
     let isDrawer: Bool
     let partnerName: String
     var onActiveStrokeChanged: (([DrawingPoint]) -> Void)? = nil
@@ -35,16 +35,15 @@ struct DrawingGameView: View {
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var wrongGuesses: [String] {
-        session.wrongGuesses ?? []
+        drawingData.wrongGuesses ?? []
     }
 
     private var gameIsOver: Bool {
-        session.gameResult != nil
+        drawingData.gameResult != nil
     }
 
     var body: some View {
         VStack(spacing: 12) {
-            // Role indicator
             HStack {
                 Image(systemName: isDrawer ? "pencil.tip" : "questionmark.bubble")
                     .foregroundStyle(Theme.Colors.primary)
@@ -53,17 +52,15 @@ struct DrawingGameView: View {
                     .foregroundStyle(.secondary)
             }
 
-            // Timer
             Text("\(secondsRemaining)")
                 .font(.system(size: 28, weight: .bold, design: .rounded))
                 .foregroundStyle(secondsRemaining <= 10 ? Color.red : Theme.Colors.primary)
                 .contentTransition(.numericText())
                 .animation(.default, value: secondsRemaining)
 
-            // Drawing canvas
             DrawingCanvasView(
-                strokes: session.strokes ?? [],
-                activeStroke: session.activeStroke ?? [],
+                strokes: drawingData.strokes ?? [],
+                activeStroke: drawingData.activeStroke ?? [],
                 canDraw: isDrawer && !gameIsOver,
                 onActiveStrokeChanged: onActiveStrokeChanged,
                 onStrokeCompleted: onStrokeCompleted,
@@ -77,7 +74,6 @@ struct DrawingGameView: View {
                 guesserFooter
             }
 
-            // Wrong guess circles
             wrongGuessIndicator
                 .padding(.horizontal)
 
@@ -100,43 +96,38 @@ struct DrawingGameView: View {
         .onAppear {
             syncTimer()
         }
-        // Guesser wins — guesser sees this
         .customAlert(
             title: "You got it!",
-            message: "The word was \"\(session.targetWord ?? "")\"",
+            message: "The word was \"\(drawingData.targetWord ?? "")\"",
             buttonTitle: "Continue",
             isPresented: $showGuesserWinAlert,
             action: { onDismiss() },
             primaryActionType: "regular"
         )
-        // Guesser wins — drawer sees this
         .customAlert(
             title: "\(partnerName) won!",
-            message: "They guessed \"\(session.targetWord ?? "")\"!",
+            message: "They guessed \"\(drawingData.targetWord ?? "")\"!",
             buttonTitle: "OK",
             isPresented: $showDrawerWinAlert,
             action: { onDismiss() },
             primaryActionType: "regular"
         )
-        // Time's up
         .customAlert(
             title: "Time's up!",
-            message: "The word was \"\(session.targetWord ?? "")\".",
+            message: "The word was \"\(drawingData.targetWord ?? "")\".",
             buttonTitle: "OK",
             isPresented: $showTimeUpAlert,
             action: { onDismiss() },
             primaryActionType: "regular"
         )
-        // Too many wrong guesses
         .customAlert(
             title: "Out of guesses!",
-            message: "\(isDrawer ? partnerName : "You") used all 3 guesses. The word was \"\(session.targetWord ?? "")\".",
+            message: "\(isDrawer ? partnerName : "You") used all 3 guesses. The word was \"\(drawingData.targetWord ?? "")\".",
             buttonTitle: "OK",
             isPresented: $showTooManyGuessesAlert,
             action: { onDismiss() },
             primaryActionType: "regular"
         )
-        // Leave confirmation
         .customTwoButtonAlert(
             title: "Leave game?",
             message: "The game will be canceled and you'll have to start a new one.",
@@ -148,7 +139,6 @@ struct DrawingGameView: View {
             secondaryActionType: "secondary",
             isPresented: $showLeaveConfirmation
         )
-        // Partner left
         .customAlert(
             title: "\(partnerName) left",
             message: "\(partnerName) has left the game.",
@@ -157,7 +147,7 @@ struct DrawingGameView: View {
             action: { onDismiss() },
             primaryActionType: "regular"
         )
-        .onChange(of: session.gameResult) { result in
+        .onChange(of: drawingData.gameResult) { result in
             guard let result else { return }
             timerActive = false
             switch result {
@@ -175,22 +165,21 @@ struct DrawingGameView: View {
                 break
             }
         }
-        .onChange(of: session.partnerLeftGame) { leftUID in
+        .onChange(of: drawingData.partnerLeftGame) { leftUID in
             guard let leftUID, leftUID != currentUserUID else { return }
             timerActive = false
             showPartnerLeftAlert = true
         }
     }
 
-    /// We don't own sessionStore here, so derive from session participants + isDrawer.
     private var currentUserUID: String? {
-        isDrawer ? session.drawerUserId : session.guesserUserId
+        isDrawer ? drawingData.drawerUserId : drawingData.guesserUserId
     }
 
     // MARK: - Timer
 
     private func syncTimer() {
-        guard let startedAt = session.drawingStartedAt else { return }
+        guard let startedAt = drawingData.drawingStartedAt else { return }
         let elapsed = Int(Date().timeIntervalSince(startedAt))
         secondsRemaining = max(0, 60 - elapsed)
         if secondsRemaining <= 0 {
@@ -199,7 +188,7 @@ struct DrawingGameView: View {
     }
 
     private func updateTimer() {
-        guard let startedAt = session.drawingStartedAt else { return }
+        guard let startedAt = drawingData.drawingStartedAt else { return }
         let elapsed = Int(Date().timeIntervalSince(startedAt))
         let remaining = max(0, 60 - elapsed)
 
@@ -251,7 +240,7 @@ struct DrawingGameView: View {
 
     private var drawerFooter: some View {
         VStack(spacing: 8) {
-            if let word = session.targetWord {
+            if let word = drawingData.targetWord {
                 Text("Drawing: \"\(word)\"")
                     .font(.headline)
                     .foregroundStyle(Theme.Colors.primary)
@@ -316,12 +305,10 @@ struct DrawingGameView: View {
         guard !gameIsOver, wrongGuesses.count < 3 else { return }
 
         if onGuess(trimmed) {
-            // Correct!
             showGuesserWinAlert = true
             timerActive = false
             guessFocused = false
         } else {
-            // Wrong — flash red, record the guess, clear
             onWrongGuess(trimmed)
             withAnimation(.easeInOut(duration: 0.15)) {
                 wrongGuess = true

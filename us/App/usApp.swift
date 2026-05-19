@@ -100,6 +100,28 @@ struct usApp: App {
 }
 
 class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        // Touch the singleton so its init runs and sets
+        // UNUserNotificationCenter.current().delegate before the launch
+        // sequence ends. iOS otherwise drops the queued response from a
+        // tap-launched notification.
+        _ = NotificationManager.shared
+
+        // If launched by tapping a notification, iOS won't always re-deliver
+        // the response to the delegate after we set it. Forward the payload
+        // directly so the deep-link router still picks it up.
+        if let notification = launchOptions?[.remoteNotification] as? [AnyHashable: Any] {
+            Task { @MainActor in
+                QuizDeepLinkRouter.shared.handleNotificationPayload(notification)
+            }
+        }
+
+        return true
+    }
+
     func application(_ application: UIApplication,
                      didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         Messaging.messaging().apnsToken = deviceToken

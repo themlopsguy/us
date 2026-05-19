@@ -32,18 +32,20 @@ struct DrawChallengeLiveView: View {
         coupleGameSessionStore.session(for: gameId)
     }
 
+    private var drawingData: DrawingGameData {
+        coupleGameSessionStore.drawingData(for: gameId)
+    }
+
     private var isDrawer: Bool {
         coupleGameSessionStore.isDrawer(for: gameId)
     }
 
-    /// True when the game is in the drawing phase (DrawingGameView handles its own alerts).
     private var isInDrawingPhase: Bool {
-        session.drawingGamePhase == .drawing
+        drawingData.drawingGamePhase == .drawing
     }
 
-    /// True when DrawingGameView is on screen (drawing or completed — completed keeps it visible for win alerts).
     private var isInDrawingOrCompletedPhase: Bool {
-        session.drawingGamePhase == .drawing || session.drawingGamePhase == .completed
+        drawingData.drawingGamePhase == .drawing || drawingData.drawingGamePhase == .completed
     }
 
     var body: some View {
@@ -69,8 +71,6 @@ struct DrawChallengeLiveView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(overlayState == .none)
         .toolbar {
-            // Show a back chevron on non-drawing phases (roleReveal, wordEntry)
-            // DrawingGameView handles its own back button during drawing/completed
             if overlayState == .none && !isInDrawingOrCompletedPhase {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button {
@@ -87,7 +87,6 @@ struct DrawChallengeLiveView: View {
             loadPartnerName()
         }
         .onChange(of: coupleStore.coupleId) { _ in
-            // Retry loading partner name once couple data arrives
             if partnerName == "Your partner" {
                 loadPartnerName()
             }
@@ -95,7 +94,9 @@ struct DrawChallengeLiveView: View {
         .onChange(of: coupleGameSessionStore.sessionsByGameId) { _ in
             handleSessionChange()
         }
-        // Leave confirmation for non-drawing phases (roleReveal, wordEntry)
+        .onChange(of: coupleGameSessionStore.drawingDataByGameId) { _ in
+            handleDrawingDataChange()
+        }
         .customTwoButtonAlert(
             title: "Leave game?",
             message: "The game will be canceled and you'll have to start a new one.",
@@ -107,7 +108,6 @@ struct DrawChallengeLiveView: View {
             secondaryActionType: "secondary",
             isPresented: $showLeaveConfirmation
         )
-        // Partner left alert for non-drawing phases
         .customAlert(
             title: "\(partnerName) left",
             message: "\(partnerName) has left the game.",
@@ -122,7 +122,7 @@ struct DrawChallengeLiveView: View {
 
     @ViewBuilder
     private var gamePhaseContent: some View {
-        switch session.drawingGamePhase {
+        switch drawingData.drawingGamePhase {
         case .roleReveal:
             RoleRevealView(isDrawer: isDrawer) {
                 Task {
@@ -142,7 +142,7 @@ struct DrawChallengeLiveView: View {
 
         case .drawing, .completed:
             DrawingGameView(
-                session: session,
+                drawingData: drawingData,
                 isDrawer: isDrawer,
                 partnerName: partnerName,
                 onActiveStrokeChanged: { points in
@@ -172,9 +172,8 @@ struct DrawChallengeLiveView: View {
                 onWrongGuess: { guess in
                     Task {
                         await coupleGameSessionStore.recordWrongGuess(for: gameId, guess: guess)
-                        // Brief pause to let the Firestore listener update local state
                         try? await Task.sleep(nanoseconds: 300_000_000)
-                        let currentCount = coupleGameSessionStore.session(for: gameId).wrongGuesses?.count ?? 0
+                        let currentCount = coupleGameSessionStore.drawingData(for: gameId).wrongGuesses?.count ?? 0
                         if currentCount >= 3 {
                             await coupleGameSessionStore.setGameLost(for: gameId, reason: "tooManyGuesses")
                         }
@@ -182,8 +181,6 @@ struct DrawChallengeLiveView: View {
                 },
                 onTimedOut: {
                     Task {
-                        // Only one device needs to write this — let the guesser do it,
-                        // but either is fine since it's idempotent
                         await coupleGameSessionStore.setGameLost(for: gameId, reason: "timeUp")
                     }
                 },
@@ -191,7 +188,6 @@ struct DrawChallengeLiveView: View {
             )
 
         case .none:
-            // Waiting for roles to be assigned
             VStack(spacing: 24) {
                 ProgressView()
                     .controlSize(.large)
@@ -334,13 +330,10 @@ struct DrawChallengeLiveView: View {
         }
     }
 
-    /// Signals the partner that this user left, then deletes the session and dismisses.
     private func leaveAndDismiss() {
         Task {
-            // Only signal if both players had joined (partner needs to see the alert)
             if session.bothParticipantsJoined {
                 await coupleGameSessionStore.leaveGame(for: gameId)
-                // Small delay so the partner's listener picks up the change
                 try? await Task.sleep(nanoseconds: 500_000_000)
             }
             await coupleGameSessionStore.deleteSession(for: gameId)
@@ -348,7 +341,6 @@ struct DrawChallengeLiveView: View {
         }
     }
 
-    /// Deletes the session and dismisses (used after partner-left or win alerts).
     private func cleanupAndDismiss() {
         Task {
             await coupleGameSessionStore.deleteSession(for: gameId)
@@ -358,9 +350,9 @@ struct DrawChallengeLiveView: View {
 
     private func resolveInitialState() {
         let session = coupleGameSessionStore.session(for: gameId)
+        let drawing = coupleGameSessionStore.drawingData(for: gameId)
 
-        // Already in a game phase — skip overlays
-        if session.bothParticipantsJoined, session.drawingGamePhase != nil {
+        if session.bothParticipantsJoined, drawing.drawingGamePhase != nil {
             overlayState = .none
             return
         }
@@ -376,7 +368,6 @@ struct DrawChallengeLiveView: View {
             return
         }
 
-        // Partner tapped the card — they're joining
         if coupleGameSessionStore.isPartnerWaiting(for: gameId) {
             let currentSession = coupleGameSessionStore.session(for: gameId)
             let initiatorId = currentSession.initiatedBy
@@ -384,8 +375,6 @@ struct DrawChallengeLiveView: View {
 
             Task {
                 await coupleGameSessionStore.joinSession(for: gameId)
-                // Assign roles immediately using both IDs — local state may
-                // not yet reflect the join, so pass participants explicitly.
                 if let initiator = initiatorId, let joiner = joinerId {
                     await coupleGameSessionStore.assignDrawingRoles(
                         for: gameId,
@@ -408,32 +397,31 @@ struct DrawChallengeLiveView: View {
             triggerRoleAssignmentIfNeeded()
         }
 
-        // Track that we were in an active game
-        if session.drawingGamePhase != nil {
-            gameWasActive = true
-        }
-
-        // Session was deleted by the other user (e.g. they tapped OK on the win alert first).
-        // The listener returns a placeholder with .notStarted and no phase.
-        if gameWasActive && session.status == .notStarted && session.drawingGamePhase == nil {
+        // Session was deleted by the other user
+        if gameWasActive && session.status == .notStarted && drawingData.drawingGamePhase == nil {
             dismiss()
             return
         }
+    }
 
-        // Detect partner leaving during non-drawing phases
-        // (DrawingGameView handles its own partner-left alert during drawing/completed)
-        if let leftUID = session.partnerLeftGame,
+    private func handleDrawingDataChange() {
+        let drawing = coupleGameSessionStore.drawingData(for: gameId)
+
+        if drawing.drawingGamePhase != nil {
+            gameWasActive = true
+        }
+
+        if let leftUID = drawing.partnerLeftGame,
            leftUID != sessionStore.userID,
            !isInDrawingOrCompletedPhase {
             showPartnerLeftAlert = true
         }
     }
 
-    /// Only the initiator writes the role assignment to avoid race conditions.
     private func triggerRoleAssignmentIfNeeded() {
-        let session = coupleGameSessionStore.session(for: gameId)
-        guard session.drawingGamePhase == nil,
-              session.drawerUserId == nil,
+        let drawing = coupleGameSessionStore.drawingData(for: gameId)
+        guard drawing.drawingGamePhase == nil,
+              drawing.drawerUserId == nil,
               !rolesAssigned else { return }
 
         guard coupleGameSessionStore.isInitiator(for: gameId) else { return }

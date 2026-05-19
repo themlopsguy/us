@@ -76,6 +76,12 @@ enum FirestorePaths {
     static func gameSessionDoc(coupleId: String, gameId: String, db: Firestore) -> DocumentReference {
         gameSessionsCollection(coupleId: coupleId, db: db).document(gameId)
     }
+
+    static func gameDataDoc(coupleId: String, gameId: String, db: Firestore) -> DocumentReference {
+        gameSessionDoc(coupleId: coupleId, gameId: gameId, db: db)
+            .collection("gameData")
+            .document("current")
+    }
     
     // MARK: - Couple quiz answers
     static let quizAnswers = "quizAnswers"

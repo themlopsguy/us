@@ -41,11 +41,25 @@ struct QuizSubmission: Codable, Hashable {
 struct QuizAnswersDoc: Codable, Identifiable, Hashable {
     @DocumentID var id: String?
     let quizId: String
+    /// Denormalized so the Cloud Function (and any future server-side
+    /// consumer) can format push notifications without needing to load
+    /// the bundled iOS catalog. Optional for backward compat with docs
+    /// written before these fields existed.
+    var quizTitle: String?
+    var topicId: String?
     var submissions: [String: QuizSubmission]
 
-    init(id: String? = nil, quizId: String, submissions: [String: QuizSubmission] = [:]) {
+    init(
+        id: String? = nil,
+        quizId: String,
+        quizTitle: String? = nil,
+        topicId: String? = nil,
+        submissions: [String: QuizSubmission] = [:]
+    ) {
         self.id = id
         self.quizId = quizId
+        self.quizTitle = quizTitle
+        self.topicId = topicId
         self.submissions = submissions
     }
 }

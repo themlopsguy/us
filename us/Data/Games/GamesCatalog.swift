@@ -26,6 +26,15 @@ enum GamesCatalog {
             isActive: true,
             sortOrder: 2,
             systemImageName: "pencil.and.scribble"
+        ),
+        Game(
+            id: "connect_4",
+            title: "Connect 4",
+            subtitle: "Drop pieces and connect four in a row to win.",
+            mode: .turnBased,
+            isActive: true,
+            sortOrder: 3,
+            systemImageName: "circle.grid.3x3.fill"
         )
     ]
 

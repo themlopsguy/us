@@ -15,9 +15,11 @@ struct MainTabView: View {
     @State private var selection: Tab = .timeline
     @State private var path = NavigationPath()
     @State private var isShowingJoinCoupleSheet = false
-    
+
     @EnvironmentObject private var eventStore: EventStore
     @EnvironmentObject private var coupleStore: CoupleStore
+
+    @ObservedObject private var quizDeepLink = QuizDeepLinkRouter.shared
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -46,6 +48,16 @@ struct MainTabView: View {
                     .tabItem {
                         Label("Profile", systemImage: "person.crop.circle")
                     }
+            }
+            .toolbarBackground(.hidden, for: .tabBar)
+            .frame(maxHeight: .infinity)
+            // Whenever a quiz push notification is tapped, jump to the
+            // Games tab (which contains the Quiz section). The lower-level
+            // views read the same router state and finish the navigation.
+            .onChange(of: quizDeepLink.pendingTarget, initial: true) { _, target in
+                if target != nil {
+                    selection = .games
+                }
             }
             .navigationDestination(for: TimelineRoute.self) { route in
                 switch route {

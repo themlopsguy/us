@@ -144,10 +144,14 @@ final class QuizAnswersStore: ObservableObject {
         doc.submissions[uid] = sub
         answersByQuizId[quizId] = doc
 
+        let (title, topicId) = catalogContext(for: quizId)
+
         do {
             try await repo.writeAnswer(
                 coupleId: coupleId,
                 quizId: quizId,
+                quizTitle: title,
+                topicId: topicId,
                 questionId: questionId,
                 value: value
             )
@@ -178,10 +182,14 @@ final class QuizAnswersStore: ObservableObject {
             answersByQuizId[quizId] = doc
         }
 
+        let (title, topicId) = catalogContext(for: quizId)
+
         do {
             try await repo.replaceMyAnswers(
                 coupleId: coupleId,
                 quizId: quizId,
+                quizTitle: title,
+                topicId: topicId,
                 answers: answers
             )
         } catch {
@@ -208,11 +216,29 @@ final class QuizAnswersStore: ObservableObject {
             answersByQuizId[quizId] = doc
         }
 
+        let (title, topicId) = catalogContext(for: quizId)
+
         do {
-            try await repo.markCompleted(coupleId: coupleId, quizId: quizId)
+            try await repo.markCompleted(
+                coupleId: coupleId,
+                quizId: quizId,
+                quizTitle: title,
+                topicId: topicId
+            )
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Looks up the bundled quiz title and parent topic id so writes can
+    /// denormalize them onto the Firestore doc (used by the Cloud Function
+    /// to format push notifications without needing the catalog).
+    /// Returns empty strings if the quiz can't be found in the catalog —
+    /// the writes still succeed so we don't lose answer data.
+    private func catalogContext(for quizId: String) -> (title: String, topicId: String) {
+        let title = QuizCatalog.shared.quiz(id: quizId)?.title ?? ""
+        let topicId = QuizCatalog.shared.topic(containingQuizId: quizId)?.id ?? ""
+        return (title, topicId)
     }
 
     /// Clears any surfaced error. Called after the UI has shown it.
@@ -296,6 +322,7 @@ final class QuizAnswersStore: ObservableObject {
             answersByQuizId = [:]
             lastLoadedCoupleId = nil
             errorMessage = nil
+            Task { await self.refresh() }
         }
     }
 

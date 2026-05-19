@@ -11,6 +11,9 @@ import SwiftUI
 /// decides whether to start in play mode or jump straight to results.
 struct QuizListScreen: View {
     let topic: QuizTopic
+    /// Optional quiz id to auto-push on appear (used for deep-linking from
+    /// a "see how you compare" push notification). Cleared once handled.
+    var initialQuizId: String? = nil
 
     @EnvironmentObject private var quizAnswersStore: QuizAnswersStore
     @EnvironmentObject private var sessionStore: SessionStore
@@ -19,6 +22,7 @@ struct QuizListScreen: View {
     @State private var openedQuiz: Quiz?
     @State private var filter: QuizFilter = .all
     @State private var partnerName: String = "your partner"
+    @State private var didHandleInitialQuiz: Bool = false
 
     /// Size of the topic icon rendered next to the title.
     private let headerIconSize: CGFloat = 45
@@ -89,6 +93,11 @@ struct QuizListScreen: View {
                 .ignoresSafeArea(.container, edges: .bottom)
                 .animation(.easeInOut(duration: 0.2), value: filter)
             }
+            .task(id: coupleStore.coupleId) {
+                guard coupleStore.coupleId != nil else { return }
+                await quizAnswersStore.refresh()
+                autoPushInitialQuizIfNeeded()
+            }
             .task {
                 await loadPartnerName()
             }
@@ -100,6 +109,20 @@ struct QuizListScreen: View {
                     startInResults: quizAnswersStore.mySubmission(quizId: quiz.id)?.isCompleted == true
                 )
             }
+        }
+    }
+
+    /// Auto-pushes a specific quiz on first appear when arriving via a
+    /// "see how you compare" deep link. Idempotent so subsequent appears
+    /// (e.g. after popping back from QuizHost) don't re-push.
+    private func autoPushInitialQuizIfNeeded() {
+        guard !didHandleInitialQuiz else { return }
+        guard let quizId = initialQuizId,
+              let quiz = topic.quizzes.first(where: { $0.id == quizId }) else { return }
+        didHandleInitialQuiz = true
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            openedQuiz = quiz
         }
     }
 

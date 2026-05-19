@@ -107,11 +107,11 @@ private struct QuizCardView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .frame(height: status == .unanswered ? 88 : 72)
+                .frame(height: 78)
                 .rotationEffect(.degrees(iconTilt))
             }
 
-            Spacer(minLength: 10)
+            Spacer(minLength: 16)
 
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -286,8 +286,8 @@ private struct StatusPill: View {
 
     // One quiz per status so every pill state renders.
     let statuses: [String: QuizStatus] = [
-        "p1": .unanswered,
-        "p2": .unanswered,
+        "p1": .completed,
+        "p2": .waitingOnPartner,
         "p3": .waitingOnPartner,
         "p4": .partnerWaitingOnYou,
         "p5": .completed,
